@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://webbsite-api.linuxgrp.com; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="按港股代码和日期查询 CCASS 持股变化、港股通及参与者增减明细。">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#10263e">
+<meta property="og:title" content="CCASS · 港股持股变动">
+<meta property="og:description" content="选择股票和日期，查看持股增减排名、港股通及参与者明细。">
+<meta property="og:type" content="website">
+<title>CCASS · 港股持股变动</title>
+<style>
+:root{--ink:#142941;--sub:#5d6e82;--line:#dce4ed;--paper:#fff;--blue:#195ae0;--faint:#edf4ff;--up:#007d69;--down:#c84c38;--bg:#f2f5f9;--font:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font:14px/1.55 var(--font);color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;scroll-padding-top:16px}
+body,h1,h2,h3,p{margin:0}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0}
+button,a.action{display:inline-flex;justify-content:center;align-items:center;gap:7px;cursor:pointer;background:none;border:0;padding:0;white-space:nowrap;transition:background-color .15s,color .15s}
+button:disabled{cursor:default;opacity:.45}
+button:not(:disabled):active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #7ba6ff;outline-offset:3px}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.wrap{max-width:1192px;margin:auto;padding:0 28px}
+.flex,.between,.brand,.tools,.row,.chips,.tabs,.input,.rname,.dates,.heading,.foot,.line,.btn,.pair{display:flex;align-items:center;gap:10px}
+.between,.foot,.heading{justify-content:space-between}
+header{background:#10263e;color:#fff}
+header .wrap{min-height:76px}
+.brand{gap:12px}
+.mark{width:34px;height:34px}
+h1{font-size:19px;font-weight:600;letter-spacing:1px;line-height:1.25;display:flex;align-items:center;gap:15px}
+h1 b{font-size:23px;letter-spacing:.9px;line-height:1.1;font-weight:750}
+h1 span{border-left:1px solid #ffffff40;padding-left:16px}
+.tools{gap:20px}
+.tools button{font-size:13px;font-weight:500;color:#d9e5f6}
+.tools button:hover{color:white}
+.tools .share{padding:8px 14px;border:1px solid #ffffff40;border-radius:8px;color:white}
+.tools .share:hover{background:#ffffff15}
+main.wrap{padding-top:24px;padding-bottom:30px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 4px #21385103;min-width:0}
+.controls{padding:21px 24px 17px}
+.fields{display:grid;grid-template-columns:1.12fr 1.05fr 1.08fr .72fr;gap:16px;align-items:end}
+.fields.custom{grid-template-columns:1.08fr 1.1fr .88fr 1.1fr .76fr}
+label,.label{display:block;font-size:13px;font-weight:600;color:#42556d}
+.caption{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;gap:8px}
+.input,select,input[type=date],textarea{background:white;border:1px solid #cbd6e3;border-radius:8px;padding:0 12px;height:43px;line-height:normal;width:100%;font-size:15px;font-weight:500;color:var(--ink)}
+select{cursor:pointer;padding-right:5px}
+input[type=date]{font-family:var(--font);appearance:none;-webkit-appearance:none;display:block}
+input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.65;margin:0;padding:0}
+.input:focus-within,select:focus,input[type=date]:focus,textarea:focus{outline:none;border-color:#5c8de9;box-shadow:0 0 0 3px #1b67f11c}
+.input input{flex:1;width:100%;background:none;border:none;outline:none;letter-spacing:.1px;padding:0}
+.input span,.input svg{font-size:13px;color:var(--sub)}
+#code{font-weight:650;letter-spacing:.6px}
+.btn{height:37px;padding:0 14px;border-radius:8px;border:1px solid var(--line);font-size:13px;font-weight:600}
+.btn:hover{background:#f4f8fe;border-color:#becde0}
+.primary{color:white;background:var(--blue);height:43px;border:1px solid transparent;font-weight:600;font-size:15px;gap:9px;box-shadow:0 2px 3px #103e9c18}
+.primary:hover{background:#104dc7}
+.primary svg{width:18px;height:18px;stroke-width:2}
+.link{color:var(--blue);font-size:12px}
+.link:hover{text-decoration:underline}
+.chips{flex-wrap:wrap;gap:6px;font-size:12px;color:var(--sub)}
+.chips span{margin-right:3px}
+.chips button{padding:4px 9px;border-radius:6px;color:#53647b}
+.chips button:hover,.chips .on{background:var(--faint);color:var(--blue)}
+.shortcuts{margin-top:12px;gap:2px 16px;flex-wrap:wrap}
+.sub,.foot,.little{color:var(--sub);font-size:12px}
+.note,.warn{display:flex;align-items:flex-start;gap:8px;padding:10px 14px;font-size:13px;border-radius:9px;background:#e6effd;color:#234f8a;margin-bottom:14px}
+.note svg,.warn svg{margin-top:2px}
+.warn{color:#83530e;background:#fff4db;border:1px solid #f3deb2}
+.heading{margin:25px 2px 14px;gap:12px;flex-wrap:wrap}
+.rname,.dates{flex-wrap:wrap}
+h2{font-size:23px;font-weight:680;line-height:1.4;overflow-wrap:anywhere}
+.tag{border-radius:6px;font-size:13px;padding:3px 8px;font-weight:650;background:#dfeafc;color:#285cb4;letter-spacing:.3px}
+.dates{font-size:14px;font-weight:600;gap:9px}
+.dates span{color:var(--sub);font-size:12px;font-weight:400}
+.dates svg{color:#7a8a9e}
+.datepair{display:flex;align-items:center;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:22px 0}
+.metric{min-width:0;padding:0 23px}
+.metric+.metric{border-left:1px solid var(--line)}
+.metric .cap{display:flex;gap:6px;color:#51657a;align-items:center;font-size:13px;font-weight:550}
+.metric strong{font-family:var(--font);font-size:clamp(21px,2.1vw,29px);letter-spacing:-.65px;display:block;line-height:1.35;margin:6px 0 4px;font-weight:670;overflow-wrap:anywhere}
+.metric small{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.up{color:var(--up)}.down{color:var(--down)}
+#south{cursor:pointer;text-align:left;display:block;white-space:normal;border-radius:0}
+#south:hover .cap{color:var(--blue)}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.half{padding:18px 21px 16px}
+h3{font-size:16px;line-height:1.4;font-weight:650}
+.half .row{gap:8px}
+.badge{display:grid;place-items:center;width:26px;height:26px;background:#dff6ef;border-radius:8px;color:var(--up)}
+.neg .badge{background:#ffebe6;color:var(--down)}
+.half .little{letter-spacing:.25px}
+.ranks{margin-top:11px}
+.rank{display:grid;width:100%;text-align:left;gap:11px;grid-template-columns:16px minmax(0,1.42fr) minmax(48px,1fr) 103px;padding:7px 3px;justify-content:stretch;border-radius:6px;align-items:center;font-size:13px}
+.rank:hover{background:#f3f7fb}
+.rank .labelname{overflow:hidden;text-overflow:ellipsis;color:#2d4259;font-weight:500}
+.rank b{text-align:right;font-size:14px;font-weight:650}
+.rank i{font-style:normal;font-size:12px;color:#8999ac;font-weight:600}
+.track{height:7px;background:#edf2f6;overflow:hidden;border-radius:3px}
+.track span{background:#1ca78b;border-radius:3px;height:100%;display:block;min-width:2px}
+.neg .track span{background:#ef816b}
+.tablecard{overflow:hidden}
+.topline{padding:20px 22px 12px}
+.tabletools{padding:0 22px 15px;flex-wrap:wrap}
+.tabs{gap:2px;flex-wrap:wrap}
+.tabs button{padding:6px 12px;color:#53647a;border-radius:7px;font-size:13px}
+.tabs button:hover{background:#f2f6fb}
+.tabs [aria-pressed=true],.tabs [aria-pressed=true]:hover{background:#e6efff;color:#1654cc;font-weight:600}
+.search{width:248px;height:35px;font-size:13px;gap:7px;font-weight:400}
+#clearFilter{font-size:18px;color:var(--sub);line-height:1}
+.scroller{overflow:auto;max-height:650px;border-top:1px solid var(--line)}
+table{border-spacing:0;min-width:100%;width:max-content;max-width:100%;font-size:14px;text-align:right;white-space:nowrap}
+thead th{position:sticky;top:0;z-index:2;background:#f6f8fb;color:#5d7085;text-align:right;font-weight:500;font-size:12px}
+th,td{padding:10px 17px;border-bottom:1px solid #e8edf4}
+th:first-child,td:first-child{text-align:left;padding-left:22px}
+th:last-child,td:last-child{padding-right:22px}
+th button{gap:3px}
+th button:after{content:"↕";opacity:.58;font-size:13px}
+th[aria-sort=ascending] button:after{content:"↑";opacity:1}
+th[aria-sort=descending] button:after{content:"↓";opacity:1}
+th button:hover,th[aria-sort] button{color:var(--blue)}
+td{background:var(--paper);font-size:14px}
+td:first-child{white-space:normal;min-width:218px;max-width:333px}
+td:first-child b{font-size:13px;font-weight:600;display:block;line-height:1.4;overflow-wrap:anywhere}
+td:first-child small{color:var(--sub);font-size:11.5px;line-height:1.3;display:block;margin-top:3px;overflow-wrap:anywhere}
+td strong{font-weight:650}
+tbody tr:hover td{background:#f5f9ff}
+td em{background:#eef2fa;padding:2px 5px;border-radius:4px;color:#4a6388;margin-left:6px;font-size:11px;font-weight:500;font-style:normal}
+.empty{text-align:center;padding:28px 0;color:var(--sub);font-size:13px}
+.tablebottom{padding:12px 22px;gap:6px 12px;flex-wrap:wrap}
+.foot{gap:8px 20px;align-items:flex-start;flex-wrap:wrap;margin-top:18px}
+.foot a{color:#466181;text-decoration:underline;text-underline-offset:3px}
+.foot a+a{margin-left:14px}
+#status{margin-top:18px;padding:40px 24px;text-align:center}
+#status h2{font-size:18px;margin:8px 0}
+#message{color:var(--sub);margin:5px auto 18px;max-width:570px;font-size:14px}
+.center{display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap:wrap}
+.spinner{display:block;margin:0 auto 14px;border:3px solid #e2ecfe;border-top-color:var(--blue);height:30px;width:30px;animation:spin .8s infinite linear;border-radius:50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+dialog{border:1px solid var(--line);border-radius:18px;padding:24px;color:var(--ink);width:min(570px,94%);max-height:90vh;box-shadow:0 24px 80px #10263e36}
+dialog::backdrop{background:#10263e69}
+dialog h2{font-size:19px}
+dialog p{margin:10px 0;color:#485b71}
+dialog h3{margin-top:17px;font-size:14px}
+dialog .btn{margin-top:8px}
+.close{font-size:24px;line-height:1.1;padding:4px 7px;color:var(--sub)}
+dialog .pair{align-items:start}
+dialog .pair>label{flex:1;min-width:0}
+textarea{display:block;resize:vertical;height:128px;padding:10px;font-size:13px;line-height:1.6;margin:8px 0}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);max-width:90%;width:max-content;box-shadow:0 5px 16px #1236;background:#152f4b;color:white;border-radius:10px;padding:12px 20px;z-index:5}
+@media(max-width:980px){
+ .fields,.fields.custom{grid-template-columns:1fr 1fr}
+ .custom #go{grid-column:span 2}
+ .metric{padding:0 15px}
+ .rank{grid-template-columns:14px minmax(0,1fr) 18% 90px;gap:7px}
+ .half{padding:16px}
+ .rank b{font-size:13px}
+ .stats{padding:18px 0}
+ .tools{gap:13px}
+ .wrap{padding:0 18px}
+}
+@media(max-width:780px){
+ .brand{gap:8px}h1{font-size:16px;gap:10px}h1 b{font-size:19px}h1 span{padding-left:10px}
+ .tools .opt{display:none}
+ .stats{grid-template-columns:1fr 1fr;padding:0}
+ .metric{padding:16px 18px}
+ .metric:nth-child(3){border-left:0}
+ .metric:nth-child(n+3){border-top:1px solid var(--line)}
+ .metric strong{font-size:23px}
+ .board{grid-template-columns:1fr;gap:12px;margin:12px 0}
+ .rank{grid-template-columns:16px minmax(0,1fr) 24% 97px;gap:10px}
+ .tabletools .search{width:100%}
+ #helpOpen{font-size:0;gap:0;padding:4px}
+ #helpOpen svg{width:20px;height:20px}
+ td:first-child,th:first-child{position:sticky;left:0;box-shadow:1px 0 0 #e7ebf4;min-width:145px;max-width:170px;width:30vw;padding-left:12px}
+ td:first-child{z-index:1}th:first-child{z-index:3}
+ td,th{padding:10px 12px}
+ td:first-child small .long{display:none}
+}
+@media(max-width:560px){
+ .wrap{padding:0 12px}main.wrap{padding:14px 12px 28px}
+ .mark{width:27px;height:27px}h1{font-size:14px;gap:7px;letter-spacing:0}h1 b{font-size:16px}h1 span{padding-left:7px}
+ header .wrap{min-height:60px}
+ .tools{gap:7px}.tools .share{padding:6px 9px;gap:5px}
+ .controls{padding:14px}
+ .fields,.fields.custom{gap:12px 10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .fields .input,select,input[type=date]{padding:0 7px;font-size:14px;height:41px}
+ .primary{height:41px}
+ .chips{gap:3px 1px;flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+ .chips span{display:none}.chips button{padding:4px 7px}
+ .heading{gap:6px;margin:18px 1px 12px}h2{font-size:20px}
+ .dates{font-size:13px}
+ .metric{padding:13px 11px}.metric strong{font-size:clamp(16px,4.9vw,22px);letter-spacing:-.5px}
+ .metric .cap,.metric small{font-size:11.5px;gap:4px}
+ .rank{gap:6px;grid-template-columns:13px minmax(0,1fr) 18% 86px}
+ .half{padding:14px 12px}
+ .tabs{gap:4px 0}
+ .tabs button{padding:6px 9px}
+ .topline,.tabletools,.tablebottom{padding:12px}
+ .tabletools{padding-top:0}
+ .topline .btn{padding:0 10px;height:33px}
+ .tablecard td{font-size:13px}
+ .foot{line-height:1.8}
+ dialog{padding:18px}dialog .pair{display:block}dialog .pair>label+label{margin-top:10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html{font-size:16px}
+.user-select,#linkOut{-webkit-user-select:text;user-select:text}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%2342556d' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+.tools button,.btn,label,.label,.chips,.link,#message,th,.rank,.tabs button,.metric .cap,.note,.warn,td:first-child b,.dates,.dates span,#hint{font-size:.875rem}
+.input,select,input[type=date],.fields .input,.fields select,.fields input[type=date],textarea,.primary{font-size:1rem}
+td:first-child small,td em,.metric small,.little,.sub,.foot{font-size:.75rem}
+.shareModes{display:flex;margin:18px 0 14px;padding:4px;background:#edf2f9;border-radius:10px;gap:4px}
+.shareModes button{flex:1;font-size:.9375rem;padding:9px 2px;border-radius:7px}
+.shareModes button[aria-pressed=true]{background:white;color:var(--blue);font-weight:600;box-shadow:0 1px 3px #1232}
+#shareBox{width:min(450px,94%)}
+#shareBox .flex .btn{flex:1;min-height:44px}
+#shareLabel{font-weight:600;color:var(--ink)}
+#shareNote{font-size:.875rem;color:var(--sub)}
+#linkOut{resize:none;height:6.25rem;overflow-wrap:anywhere;line-height:1.45;font-size:1rem;background:#f6f8fb;color:#234f8a}
+#shareBox .close{min-height:36px;min-width:36px}
+#south .cap{color:#205cc1}
+#south .cap:after{content:"明细";font-size:12px;padding:1px 4px;background:var(--faint);border-radius:5px}
+input[type=date]{min-width:0;max-width:100%}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.fields>*{min-width:0}
+@media(max-width:780px){
+ .tools #helpOpen{font-size:0;min-height:38px;min-width:32px}
+ .tools .share{min-height:38px}
+ .tabs button{min-height:36px}
+ .chips{padding:0 0 2px}
+ .chips button{min-height:34px}
+ .search{height:42px}
+ .rank{min-height:38px}
+ .tablecard td{font-size:14px}
+ .metric .cap{font-size:13px}
+ .metric small{font-size:12px}
+ .fields .input,.fields input[type=date],.fields select,.fields .primary{height:45px}
+ .fields select{padding-right:25px}
+ .fields .input{gap:3px}
+ .rank b{font-size:14px}
+ .half .rank{grid-template-columns:14px minmax(0,1fr) 17% minmax(94px,max-content);gap:6px}
+ .dates{gap:5px 8px}
+ .chips{flex-wrap:wrap;overflow:visible}
+ #hint{font-size:12px}
+}
+@media(max-width:420px){.chips button{padding:2px 5px;font-size:13px}.metric .cap{font-size:12px}
+ #south .cap:after{display:none}
+ .fields input[type=date]{padding:0 3px}
+ .dates span{font-size:12px}
+}
+@media(max-width:365px){.fields,.fields.custom{grid-template-columns:1fr}.custom #go{grid-column:auto}
+ .metric strong{font-size:16px}
+ .metric{padding:10px 8px}
+ .rank .labelname{font-size:13px}
+ .half .rank{grid-template-columns:12px minmax(0,1fr) 13% 91px}
+ h1 span{font-size:13px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="display:none" aria-hidden="true">
+<symbol id="searchI" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="infoI" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.5v.3"/></symbol>
+<symbol id="saveI" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+<symbol id="shareI" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9h-2"/></symbol>
+<symbol id="rightI" viewBox="0 0 24 24"><path d="M3 12h18m-6-6 6 6-6 6"/></symbol>
+<symbol id="riseI" viewBox="0 0 24 24"><path d="m2 17 7-7 5 5 8-9m-7 0h7v7"/></symbol>
+<symbol id="fallI" viewBox="0 0 24 24"><path d="m2 7 7 7 5-5 8 9m-7 0h7v-7"/></symbol>
+</svg>
+<header><div class="wrap between">
+ <div class="brand">
+  <svg class="mark" viewBox="0 0 36 36" stroke="none" aria-hidden="true"><g stroke="none"><path fill="#518dff" d="M2 12 18 3l16 9-16 9z"/><path fill="#91ddff" d="m2 16 16 9 16-9v5l-16 9-16-9z"/><path fill="#fff" d="M2 12 18 3l5 2.8-16 9z"/></g></svg>
+  <h1><b>CCASS</b><span>港股持股变动</span></h1>
+ </div>
+ <div class="tools">
+  <button id="helpOpen" aria-label="使用说明"><svg><use href="#infoI"/></svg>使用说明</button>
+  <button class="share" id="share"><svg><use href="#shareI"/></svg><span>分享<span class="opt">链接</span></span></button>
+ </div>
+</div></header>
+<main class="wrap">
+ <form class="card controls" id="query" autocomplete="off">
+  <div class="fields" id="fields">
+   <label><span class="caption">港股代码</span><span class="input"><input id="code" type="text" inputmode="numeric" autocapitalize="characters" spellcheck="false" required maxlength="16" placeholder="例如 00700"><span>HK</span></span></label>
+   <div><div class="caption"><label for="date">持股日期</label><button type="button" class="link" id="latest">最新</button></div><input id="date" type="date" required></div>
+   <label><span class="caption">对比基准</span><select id="mode"><option value="prev">上一持股日</option><option value="week">一周前</option><option value="month">一个月前</option><option value="custom">指定日期</option></select></label>
+   <label id="customWrap" hidden><span class="caption">基准日期</span><input type="date" id="start"></label>
+   <button class="primary btn" id="go" type="submit"><svg><use href="#searchI"/></svg><span id="goText">查询变动</span></button>
+  </div>
+  <div class="between shortcuts">
+   <div class="chips" id="quick"><span>快捷查询</span><button type="button" data-code="00700">腾讯控股</button><button type="button" data-code="09988">阿里巴巴</button><button type="button" data-code="01810">小米集团</button><button type="button" data-code="03690">美团</button><button type="button" data-code="00005">汇丰控股</button></div>
+   <span class="sub" id="hint">按香港日期查询 · 股数为日终持仓</span>
+  </div>
+ </form>
+ <noscript>请在启用 JavaScript 的浏览器中打开此链接。</noscript>
+ <div id="status" class="card" role="status" hidden>
+  <span class="spinner" id="spinner"></span><h2 id="phase"></h2><p id="message"></p>
+  <div class="center" id="retryRow" hidden><button id="retry" class="btn primary">重试</button><button class="btn" id="manualRetry">本地对比</button><a target="_blank" rel="noopener noreferrer" href="https://www3.hkexnews.hk/sdw/search/searchsdw_c.aspx">披露易查阅</a></div>
+  <button id="cancel" class="btn">取消查询</button>
+ </div>
+ <section id="result" hidden>
+  <div class="heading">
+   <div class="rname"><h2 id="company"></h2><span class="tag" id="ticker"></span></div>
+   <div class="dates"><span>实际持股日</span><div class="datepair"><time id="dateA"></time><svg><use href="#rightI"/></svg><time id="dateB"></time></div></div>
+  </div>
+  <div id="alerts" role="status"></div>
+  <div class="card stats">
+   <div class="metric"><div class="cap" id="netLabel">CCASS 净变动</div><strong id="net"></strong><small id="netSub"></small></div>
+   <div class="metric"><div class="cap" id="sumLabel">期末总持股</div><strong id="total"></strong><small id="totalSub"></small></div>
+   <button class="metric" id="south" title="筛选两条港股通渠道"><span class="cap">港股通净变动</span><strong id="southNet"></strong><small id="southSub"></small></button>
+   <div class="metric"><div class="cap">持股变动参与者</div><strong id="changed"></strong><small id="counts"></small></div>
+  </div>
+  <div class="board">
+   <section class="card half">
+    <div class="between"><div class="row"><span class="badge"><svg><use href="#riseI"/></svg></span><h3>持股增加前五</h3></div><span class="little">股</span></div>
+    <div class="ranks" id="plus"></div>
+   </section>
+   <section class="card half neg">
+    <div class="between"><div class="row"><span class="badge"><svg><use href="#fallI"/></svg></span><h3>持股减少前五</h3></div><span class="little">股</span></div>
+    <div class="ranks" id="minus"></div>
+   </section>
+  </div>
+  <section class="card tablecard" id="tablecard">
+   <div class="between topline"><div class="row"><h3>参与者明细</h3><span class="little" id="nshow"></span></div><button class="btn" id="csv" title="导出当前筛选结果"><svg><use href="#saveI"/></svg>导出 CSV</button></div>
+   <div class="between tabletools">
+    <div class="tabs" id="tabs" aria-label="持股变动筛选">
+     <button data-tab="all">全部</button><button data-tab="changed">有变动</button><button data-tab="up">增加</button><button data-tab="down">减少</button><button data-tab="connect">港股通</button><button data-tab="new">新增</button><button data-tab="exit">退出</button>
+    </div>
+    <div class="input search"><svg><use href="#searchI"/></svg><input id="filter" aria-label="搜索参与者" placeholder="搜索名称或参与者编号" autocomplete="off"><button id="clearFilter" aria-label="清除搜索" hidden>×</button></div>
+   </div>
+   <div class="scroller" id="scroller" tabindex="0" aria-label="明细表，可滚动">
+    <table aria-label="两期持股明细">
+     <thead><tr>
+      <th><button data-sort="name">参与者</button></th>
+      <th><button data-sort="delta">变动股数</button></th>
+      <th><button data-sort="a" id="aHead">期初持股</button></th>
+      <th><button data-sort="b" id="bHead">期末持股</button></th>
+      <th><button data-sort="share">期末占比</button></th>
+      <th><button data-sort="pp">占比变动（百分点）</button></th>
+     </tr></thead><tbody id="body"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>没有匹配的参与者。<button id="reset" class="link">清除筛选</button></div>
+   </div>
+   <div class="between tablebottom little"><span id="subtotal"></span><span id="check"></span></div>
+  </section>
+ </section>
+ <div class="foot"><div>持股变动可能来自交收、转仓或公司行动，不能据此推断实际买卖或最终持有人。<br><span id="explain">股份数按原始单位计算，未做拆股或合股调整。</span></div>
+ <div><span id="source">数据来源 <a id="provider" href="https://webbsite.linuxgrp.com/" target="_blank" rel="noopener noreferrer">Webb-Site by Linux Group</a></span><a href="https://www3.hkexnews.hk/sdw/search/searchsdw_c.aspx" target="_blank" rel="noopener noreferrer">披露易</a><br><button class="link" id="manualOpen">本地对比</button></div></div>
+</main>
+<dialog id="help">
+ <div class="between"><h2>查询与口径</h2><button class="close" aria-label="关闭">×</button></div>
+ <h3>查询一天或一段时间</h3>
+ <p>输入港股代码（如 700、00700、0700.HK），选择持股日期，点击「查询变动」。默认与上一个有记录的持股日比较。也可选择一周前、一个月前或指定起始日。</p>
+ <p>「最新」查询截至香港今天已发布的记录。来源可能延迟或缺日，实际日期会显示在结果上方。周、月基准从实际期末日倒推，遇缺日取此前最近记录。两期落在同一天时请改用更早的基准日。</p>
+ <h3>如何阅读</h3>
+ <p>按来源的参与者标识匹配两期。变动股数为期末减期初。新增、退出仅指在两份记录中出现或消失。正数表示持仓增加，负数表示减少。前五排名使用同一比例尺，点选可定位明细。</p>
+ <p>总持股包含未披露姓名的投资者，其合计单列，不计入排名和变动参与者数。港股通为 A00003（沪）及 A00004（深）之和。占比以当期来源的 CCASS 内外股数之和为分母。股份拆合、发行及代码变更可能影响比较。</p>
+ <h3>分享与数据</h3>
+ <p>点击右上角的「分享」可发送查询首页或带股票代码和日期的链接。收件人打开后会重新查询。链接不会带上本地输入的持仓明细。导出 CSV 仅包含当前筛选的明细。</p>
+ <p>在线查询通过 HTTPS 直接向第三方 Linux Group 请求代码及指定日期的记录，无需本地服务。数据经该站整理，覆盖及更新时间取决于来源。页面只做内部核对，重要数据请查阅 <a href="https://www3.hkexnews.hk/sdw/search/searchsdw_c.aspx" rel="noopener noreferrer" target="_blank">港交所披露易</a>。请遵守各来源的使用条件。</p>
+ <button class="btn" id="manualHelp">用自有持仓表在本地对比</button>
+</dialog>
+<dialog id="offline">
+ <div class="between"><h2>本地对比</h2><button class="close" aria-label="关闭">×</button></div>
+ <p>将有权使用的两份完整持仓表从 Excel 粘贴至下方，每行依次为参与者编号、名称、持股数。支持制表符或 CSV，标题行可省略。数据仅在当前页面处理。</p>
+ <form id="localForm">
+  <label>港股代码<span class="input"><input id="localCode" placeholder="00700" required maxlength="16"></span></label>
+  <div class="pair" style="margin-top:12px">
+   <label>基准日期<input id="localA" type="date" required><textarea id="textA" placeholder="编号,名称,持股数&#10;B00001,参与者甲,10000" required></textarea></label>
+   <label>持股日期<input id="localB" type="date" required><textarea id="textB" placeholder="编号,名称,持股数&#10;B00001,参与者甲,12000" required></textarea></label>
+  </div>
+  <p class="little">仅在一期出现的编号，另一期按零处理。合计以所填记录为限。</p>
+  <div class="down" role="alert" id="localError"></div>
+  <button class="btn primary" type="submit">计算变动</button>
+ </form>
+</dialog>
+<dialog id="shareBox" aria-labelledby="shareTitle">
+ <div class="between"><h2 id="shareTitle">分享链接</h2><button class="close" aria-label="关闭">×</button></div>
+ <div class="shareModes">
+  <button type="button" id="thisView" aria-pressed="true">当前查询</button><button type="button" id="homeView" aria-pressed="false">查询首页</button>
+ </div>
+ <p id="shareLabel"></p>
+ <label for="linkOut">网页链接</label>
+ <textarea id="linkOut" rows="3" readonly spellcheck="false" aria-describedby="shareNote"></textarea>
+ <p id="shareNote" role="status"></p>
+ <div class="flex"><button class="btn primary" id="copyLink">复制链接</button><button class="btn" id="nativeShare"><svg><use href="#shareI"/></svg>系统分享</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
+const host='https://webbsite-api.linuxgrp.com';
+const fmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+const num=n=>fmt.format(n);
+const signed=n=>n>0?'+'+num(n):num(n);
+const color=n=>n>0?'up':n<0?'down':'';
+const pp=n=>n==null?'—':Math.abs(n)<1e-10?'0.0000':Math.abs(n)<0.00005?(n>0?'+<0.0001':'−<0.0001'):(n>0?'+':'')+n.toFixed(4);
+const pct=n=>n==null?'—':n>0&&n<0.00005?'<0.0001%':n.toFixed(4)+'%';
+const hk=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+const day=s=>new Date(s+'T00:00:00Z');
+const iso=d=>d.toISOString().slice(0,10);
+const shift=(s,n)=>iso(new Date(+day(s)+86400000*n));
+const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(+day(s))&&iso(day(s))===s;
+function baseDay(s,mode){
+ if(mode==='custom')return $('start').value;
+ if(mode!=='month')return shift(s,mode==='week'?-7:-1);
+ let d=day(s),dd=d.getUTCDate();d.setUTCDate(0);d.setUTCDate(Math.min(dd,d.getUTCDate()));return iso(d)
+}
+function codeOf(v){
+ let m=String(v).normalize('NFKC').trim().toUpperCase().match(/^(?:HK[.\s:-]?)?(\d{1,5})(?:\.?HK)?$/);
+ return m&&+m[1]?m[1].padStart(5,'0'):''
+}
+const shortCode=code=>String(Number(code)).padStart(4,'0');
+const symbols={'00700':'腾讯控股','09988':'阿里巴巴','01810':'小米集团','03690':'美团','00005':'汇丰控股','00941':'中国移动','00388':'香港交易所','01211':'比亚迪股份','02318':'中国平安','00939':'建设银行','01398':'工商银行','03988':'中国银行','00883':'中国海洋石油','00981':'中芯国际','09618':'京东集团','09888':'百度集团','01024':'快手','02800':'盈富基金','09999':'网易','09961':'携程集团','09868':'小鹏汽车','02015':'理想汽车','09633':'农夫山泉','00001':'长和','00016':'新鸿基地产','01299':'友邦保险','09992':'泡泡玛特','00857':'中国石油股份','02269':'药明生物','02359':'药明康德','01801':'信达生物','01548':'金斯瑞生物科技'};
+const aliases={A00003:'港股通（沪）',A00004:'港股通（深）',C00019:'汇丰银行',C00010:'花旗银行',C00039:'渣打银行（香港）',C00033:'中国银行（香港）',C00093:'法国巴黎银行',C00040:'中国工商银行（亚洲）',C00074:'德意志银行',C00016:'星展银行',C00018:'恒生银行',C00003:'东亚银行',B01161:'瑞银证券香港',B01451:'高盛（亚洲）证券',B01274:'摩根士丹利香港证券',B01955:'富途证券国际',B01590:'盈透证券香港',B01130:'中银国际证券',B01224:'美林远东',B01565:'国泰君安证券（香港）',B01284:'恒生证券',B01842:'交银国际证券',B01148:'招商证券（香港）',B01228:'中信证券经纪（香港）',B01654:'中金公司香港证券',B01089:'汇丰证券经纪（亚洲）',B01353:'大华继显（香港）',B01110:'摩根大通经纪（香港）',C00113:'荷兰银行清算',B01832:'瑞穗证券亚洲'};
+const channels=['A00003','A00004'];
+const txt=(id,t)=>{$(id).textContent=t};
+function make(tag,cl,t){const el=document.createElement(tag);if(cl)el.className=cl;if(t!=null)el.textContent=t;return el}
+function amount(id,n){txt(id,signed(n));$(id).className=color(n)}
+function blank(el){el.replaceChildren()}
+function fail(message){throw new Error(message)}
+function ensure(value,msg){if(!value)fail(msg)}
+function integer(n){return Number.isSafeInteger(n)&&n>=0}
+function codeName(n){return symbols[n]||n+'.HK'}
+let toastTimer;
+function toast(s){txt('toast',s);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4200)}
+let live=null, report=null, displayed=[],tab='all',sorting='abs',direction=-1;
+function params(){
+ const code=codeOf($('code').value),date=$('date').value,mode=$('mode').value,start=$('start').value;
+ ensure(code,'请输入 1 至 5 位港股代码，例如 700 或 00700.HK。');
+ ensure(validDate(date)&&date<=hk(),'请填写正确的持股日期，最晚可选香港今天。');
+ ensure(['custom','week','month','prev'].includes(mode),'请重新选择对比基准。');
+ if(mode==='custom')ensure(validDate(start)&&start<date,'基准日期必须早于持股日期。');
+ return {code,date,mode,start:mode==='custom'?start:''}
+}
+function markInput(){
+ const code=codeOf($('code').value),date=$('date').value;
+ all('#quick button').forEach(e=>e.classList.toggle('on',e.dataset.code===code));
+ $('date').max=hk();$('start').max=validDate(date)?shift(date,-1):hk();
+ $('customWrap').hidden=$('mode').value!=='custom';$('start').disabled=$('customWrap').hidden;$('start').required=!$('start').disabled;
+ $('fields').classList.toggle('custom',!$('customWrap').hidden);
+ if(!report||$('result').hidden)return;
+ let dirty=true;
+ try{dirty=report.manual||JSON.stringify(params())!==JSON.stringify(report.query)}catch{}
+ txt('hint',report.manual?'下方为本地对比结果，点击查询可切换至在线数据':dirty?'条件已修改，点击查询更新下方结果':'按香港日期查询 · 股数为日终持仓');
+ $('hint').style.color=dirty?'#995811':''
+}
+function applyParams(q){
+ $('code').value=q.code;$('date').value=q.date;$('mode').value=q.mode;
+ $('start').value=q.start||shift(q.date,-7);markInput()
+}
+function stop(){
+ if(live)live.abort();live=null;$('status').hidden=true;$('go').removeAttribute('aria-busy');txt('goText','查询变动')
+}
+function phase(title,msg,loading=true){
+ $('status').hidden=false;$('result').hidden=true;$('spinner').hidden=!loading;$('cancel').hidden=!loading;$('retryRow').hidden=loading;
+ txt('phase',title);txt('message',msg);txt('goText',loading?'查询中…':'查询变动');$('go').setAttribute('aria-busy',String(loading))
+}
+async function request(path,body,signal){
+ const ctrl=new AbortController(),abort=()=>ctrl.abort(),timer=setTimeout(abort,22000);
+ if(signal.aborted)abort();
+ signal.addEventListener('abort',abort,{once:true});
+ try{
+  const options={signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'};
+  if(body)Object.assign(options,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const r=await fetch(host+path,options);
+  if(!r.ok)fail(r.status===429?'查询较频繁，请稍后再试。':'数据源暂时无法响应（HTTP '+r.status+'），请稍后重试。');
+  let data=await r.json();if(typeof data==='string')data=JSON.parse(data);
+  ensure(data&&typeof data==='object','数据源返回了无法读取的内容。');
+  if(data.err!==0||!data.reply)fail(body?'来源没有返回 '+body.date+' 的可用持股记录。请核对上市日期或更换日期重试。':'未找到该港股，请核对代码或稍后重试。');
+  return data.reply
+ }catch(e){
+  if(ctrl.signal.aborted)fail('连接数据源超时。请稍后重试，或使用本地对比。');
+  if(e instanceof SyntaxError)fail('数据源格式已变化，暂时无法读取。');
+  if(e instanceof TypeError)fail('无法连接 Linux Group。请检查网络，或换用手机的系统浏览器打开链接后重试。');
+  throw e
+ }finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
+}
+async function issuer(q,signal){
+ const org=await request('/enigma/orgdata/stockcode/'+shortCode(q.code),null,signal);
+ const list=(org.hkListedEquity||[]).filter(x=>codeOf(x.stockCode)===q.code&&integer(x.i)&&x.i>0);
+ const matches=list.filter(x=>(!x.firstTradeDate||x.firstTradeDate<=q.date)&&(!x.delistDate||x.delistDate>=q.date));
+ const pool=matches.length?matches:list;
+ ensure(pool.length,'没有找到 '+q.code+'.HK 的上市证券。请核对代码，近期上市或已退市的证券可能尚未收录。');
+ ensure(new Set(pool.map(x=>x.i)).size===1,'该代码对应多个证券，无法可靠确定所选日期的标的，请通过披露易核对。');
+ const info=org.orgInfo||{};
+ return {id:pool[0].i,code:q.code,name:info.cName||info.org||q.code+'.HK',full:info.org||info.cName||'',isin:''}
+}
+async function holdings(co,asOf,signal){
+ const data=[],seen=new Set(),size=2000;
+ let header,summary,expected,total;
+ for(let p=0;p<30;p++){
+  const result=await request('/ccass/holdings',{pageIdx:p,pageSize:size,issuerId:co.id,isFormerHolder:1,date:asOf,sSorting:'default'},signal);
+  const d=result.reply,c=result.total_count?.recordCnt?.[0],s=d?.summary?.[0];
+  ensure(s&&validDate(s.atDate)&&s.atDate<=asOf&&s.issueID===co.id,'未能核实截至 '+asOf+' 的持股日期或证券，请更换日期或稍后重试。');
+  ensure(integer(c?.recordCnt)&&integer(c.totalHolding)&&Array.isArray(d.data)&&integer(s.Ctot),'持仓汇总不完整，请稍后重试。');
+  if(p===0){
+   header=d;summary=s;expected=c.recordCnt;total=c.totalHolding;
+   const valid=d.stockInfo?.find(rec=>codeOf(rec.StockCode)===co.code&&rec.IssueID===co.id&&(!rec.FirstTradeDate||rec.FirstTradeDate<=s.atDate)&&(!rec.DelistDate||rec.DelistDate>=s.atDate));
+   ensure(valid,'来源无法确认 '+s.atDate+' 的证券代码。为防止把更名或换码前后的股票混在一起，请另选日期。');
+   if(valid.isin)co.isin=valid.isin
+  }
+  ensure(expected===c.recordCnt&&s.atDate===summary.atDate&&total===c.totalHolding&&summary.Ctot===s.Ctot,'查询期间数据源已更新，请重新查询。');
+  for(const r of d.data){
+   ensure(integer(r.partID)&&!seen.has(r.partID)&&integer(r.holding)&&(!r.atDate||validDate(r.atDate)&&r.atDate<=s.atDate),'持股明细存在重复、日期异常或无效股数，已停止计算。');
+   seen.add(r.partID);data.push(r)
+  }
+  if(data.length>=expected||!d.data.length)break
+ }
+ const s=summary;
+ ensure(data.length===expected&&data.reduce((n,r)=>n+r.holding,0)===total,'未取得完整明细，无法可靠计算变动，请稍后重试。');
+ const unnamed=s.NCIPhldg??0;
+ ensure(integer(unnamed)&&total+unnamed===s.Ctot,'来源的参与者股数与 CCASS 合计不一致，已暂停计算。请稍后重试或查阅披露易。');
+ ensure((s.intermedCnt==null||s.CIPCnt==null||s.intermedCnt+s.CIPCnt===expected)&&s.Ctot>0,'参与者总数或持股总量异常，暂不显示比较结果。');
+ const rows=new Map();
+ for(const r of data){
+  const id=String(r.CCASSID||'').trim().toUpperCase(),key='p'+r.partID;
+  const full=String(r.partName||id||'具名投资者').trim();
+  rows.set(key,{key,id,full,name:aliases[id]||full,value:r.holding})
+ }
+ if(unnamed>0||s.NCIPcnt>0)rows.set('anon',{key:'anon',id:'',name:'未具名投资者合计',full:'未具名投资者合计',value:unnamed});
+ const issued=integer(s.nonCCASS)&&Number.isSafeInteger(s.Ctot+s.nonCCASS)?s.Ctot+s.nonCCASS:null;
+ return {date:s.atDate,requested:asOf,rows,total:s.Ctot,issued,count:expected,issuerName:header.stockFloating?.[0]?.Name1}
+}
+function compare(a,b,co,query,manual=false){
+ ensure(a.date<b.date,'两个日期实际都落在 '+b.date+'。请选择更早的基准日，或使用「上一持股日」。');
+ const rows=[];
+ for(const key of new Set([...b.rows.keys(),...a.rows.keys()])){
+  const was=a.rows.get(key),now=b.rows.get(key),meta=now||was;
+  const x=was?.value??0,y=now?.value??0;
+  const s=a.issued?100*x/a.issued:null,t=b.issued?100*y/b.issued:null;
+  rows.push({...meta,a:x,b:y,delta:y-x,abs:Math.abs(y-x),share:t,pp:s==null||t==null?null:t-s,anon:key==='anon',connect:channels.includes(meta.id),entry:x===0&&y>0,exit:x>0&&y===0})
+ }
+ ensure(rows.reduce((n,r)=>n+r.delta,0)===b.total-a.total,'两期持股差额未能核对，已停止计算。');
+ return {a,b,rows,co,query,manual}
+}
+async function run(landing=false){
+ let q;
+ try{q=params()}catch(e){toast(e.message);return}
+ stop();report=null;displayed=[];blank($('body'));$('code').value=q.code;markInput();
+ const ctrl=new AbortController(),sig=ctrl.signal;live=ctrl;
+ const wait=(title,msg)=>{if(!sig.aborted)phase(title,msg)};
+ txt('hint','按香港日期查询 · 股数为日终持仓');$('hint').style.color='';
+ $('provider').href='https://webbsite.linuxgrp.com/details.html?code='+shortCode(q.code);$('source').hidden=false;
+ wait('正在核对 '+q.code+'.HK','查询证券代码及上市信息');
+ try{
+  const co=await issuer(q,sig);
+  wait('正在读取期末持股',q.code+'.HK  ·  '+q.date);
+  const b=await holdings(co,q.date,sig);
+  const when=q.mode==='custom'?q.start:baseDay(b.date,q.mode);
+  ensure(when<b.date,'截至 '+q.date+'，来源最新可用记录为 '+b.date+'。请将基准日设在这一天之前。');
+  wait('正在核对两期明细','期末 '+b.date+'  ·  查询截至 '+when+' 的基准持股');
+  const a=await holdings(co,when,sig);
+  if(sig.aborted)return;
+  const r=compare(a,b,co,q);
+  render(r);
+  if(landing!==true)try{history.replaceState(null,'',linkFor(q))}catch{}
+ }catch(e){
+  if(!sig.aborted){
+   report=null;phase(q.code+'.HK · 暂时无法完成查询',e.message||'请检查网络后再试。',false)
+  }
+ }finally{if(live===ctrl)live=null}
+}
+function alertLine(s,cl='note'){
+ const line=make('div',cl),icon=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS(icon.namespaceURI,'use');
+ use.setAttribute('href','#infoI');icon.append(use);line.append(icon,make('span','',s));$('alerts').append(line)
+}
+function rankList(parent,ranked,max,positive){
+ const root=$(parent);blank(root);
+ if(!ranked.length){root.append(make('p','empty','本期没有持股'+(positive?'增加':'减少')+'的参与者'));return}
+ for(const [i,r] of ranked.slice(0,5).entries()){
+  const el=make('button','rank'),track=make('span','track'),bar=make('span');
+  bar.style.width=(r.abs/max*100)+'%';track.append(bar);
+  el.title=[r.id,r.full,'变动 '+signed(r.delta)+' 股'].filter(Boolean).join(' · ');
+  el.append(make('i','',String(i+1)),make('span','labelname',r.name),track,make('b',color(r.delta),signed(r.delta)));
+  el.addEventListener('click',()=>selectTab('all',r.id||r.full,true));root.append(el)
+ }
+}
+function render(r){
+ report=r;const {a,b,co,query:q,manual,rows}=r;
+ $('status').hidden=true;$('result').hidden=false;$('go').removeAttribute('aria-busy');txt('goText','查询变动');
+ $('source').hidden=manual;
+ const title=manual?'本地持仓对比':symbols[co.code]||co.name;
+ txt('company',title);$('company').title=manual?'':[co.name,co.full,co.isin].filter(Boolean).join('  ');
+ txt('ticker',co.code+'.HK');txt('dateA',a.date);txt('dateB',b.date);
+ blank($('alerts'));
+ if(manual)alertLine('来自本地输入，合计只覆盖所填记录。未验证完整性，未提供发行股本，故不显示占比。');
+ if(b.date!==b.requested)alertLine('所选 '+b.requested+' 暂无记录，实际期末为 '+b.date+'。可能遇到休市或数据延迟。','warn');
+ if(a.date!==a.requested&&(q.mode!=='prev'||+day(a.requested)-day(a.date)>3*86400000))alertLine('基准日 '+a.requested+' 暂无记录，实际采用 '+a.date+'。');
+ if(!manual&&a.issued&&b.issued&&a.issued!==b.issued)alertLine('两期股本口径有变化（'+num(a.issued)+' 股 → '+num(b.issued)+' 股）。请核对发行、回购或拆合股等事项，股数差未复权。','warn');
+ const indiv=rows.filter(x=>!x.anon),pos=indiv.filter(x=>x.delta>0).sort((x,y)=>y.delta-x.delta),neg=indiv.filter(x=>x.delta<0).sort((x,y)=>x.delta-y.delta);
+ const max=Math.max(pos[0]?.abs||0,neg[0]?.abs||0,1),connected=rows.filter(x=>x.connect);
+ const sum=(items,field)=>items.reduce((n,x)=>n+x[field],0);
+ const net=b.total-a.total;
+ txt('netLabel',manual?'所填持股净变动':'CCASS 净变动');txt('sumLabel',manual?'所填期末总持股':'CCASS 期末总持股');
+ amount('net',net);
+ txt('netSub',a.total?'较期初 '+(net>0?'+':'')+(net/a.total*100).toFixed(4)+'%':'期初为 0 股');
+ txt('total',num(b.total));txt('totalSub',b.issued?'占股本 '+(100*b.total/b.issued).toFixed(2)+'%':'期初 '+num(a.total)+' 股');
+ if(connected.length){amount('southNet',sum(connected,'delta'));txt('southSub','期末 '+num(sum(connected,'b'))+' 股')}
+ else{txt('southNet','—');$('southNet').className='';txt('southSub','两期均未见相关记录')}
+ txt('changed',num(pos.length+neg.length));$('counts').replaceChildren(make('span','up','增加 '+num(pos.length)),make('span','',' · '),make('span','down','减少 '+num(neg.length)));
+ rankList('plus',pos,max,true);rankList('minus',neg,max,false);
+ txt('aHead','期初持股');txt('bHead','期末持股');$('aHead').title=a.date;$('bHead').title=b.date;
+ txt('check',manual?'仅对所填股数求和':'已核对两期明细与汇总 · 未具名投资者单列');
+ txt('explain','单位为股，未做拆股或合股调整。'+(manual?'':'占比以各期数据源的 CCASS 内外股数之和为分母。'));
+ $('scroller').scrollLeft=0;sorting='abs';direction=-1;selectTab('all');markInput()
+}
+function selectTab(t,filter='',scroll=false){
+ tab=t;$('filter').value=filter;drawTable();
+ if(scroll)$('tablecard').scrollIntoView({block:'start'})
+}
+function drawTable(){
+ if(!report)return;
+ const q=$('filter').value.trim().toUpperCase();
+ $('clearFilter').hidden=!q;
+ all('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
+ all('th button').forEach(b=>{
+  const th=b.parentElement;th.removeAttribute('aria-sort');
+  if(b.dataset.sort===sorting)th.setAttribute('aria-sort',direction===1?'ascending':'descending');
+  if(b.dataset.sort==='delta')b.textContent=sorting==='abs'?'变动股数 · 按绝对值':'变动股数'
+ });
+ const match=r=>tab==='all'||(tab==='changed'&&r.delta!==0)||(tab==='up'&&r.delta>0)||(tab==='down'&&r.delta<0)||(tab==='connect'&&r.connect)||(tab==='new'&&r.entry)||(tab==='exit'&&r.exit);
+ displayed=report.rows.filter(r=>match(r)&&(!q||[r.id,r.name,r.full].join(' ').toUpperCase().includes(q)));
+ displayed.sort((x,y)=>{
+  const a=x[sorting],b=y[sorting];
+  return direction*(sorting==='name'?a.localeCompare(b,'zh-CN'):(a??0)-(b??0))||y.b-x.b||x.key.localeCompare(y.key)
+ });
+ const frag=document.createDocumentFragment();
+ for(const r of displayed){
+  const line=make('tr'),identity=make('td'),name=make('b','',r.name),sub=make('small');
+  identity.title=[r.id,r.full].filter(Boolean).join(' · ');
+  if((r.entry||r.exit)&&!r.anon)name.append(make('em','',r.entry?'新增':'退出'));
+  sub.textContent=r.id||(r.anon?'汇总项':'无公开编号');
+  if(r.name!==r.full)sub.append(make('span','long',' · '+r.full));
+  identity.append(name,sub);
+  const delta=make('td',color(r.delta));delta.append(make('strong','',signed(r.delta)));
+  line.append(identity,delta,make('td','',num(r.a)),make('td','',num(r.b)),make('td','',pct(r.share)),make('td',color(r.pp),pp(r.pp)));
+  frag.append(line)
+ }
+ $('body').replaceChildren(frag);$('scroller').scrollTop=0;
+ txt('nshow',num(displayed.length)+' / '+num(report.rows.length)+' 行');
+ txt('subtotal','当前所列净变动  '+signed(displayed.reduce((n,r)=>n+r.delta,0))+' 股');
+ $('empty').hidden=!!displayed.length;$('csv').disabled=!displayed.length
+}
+function download(value,type,filename){
+ const url=URL.createObjectURL(new Blob([value],{type})),el=make('a');
+ el.href=url;el.download=filename;document.body.append(el);el.click();el.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),45000)
+}
+function linkFor(q){
+ const url=new URL('./',location.href);
+ if(q){
+  url.searchParams.set('code',q.code);
+  url.searchParams.set('date',q.date);
+  if(q.mode==='custom')url.searchParams.set('start',q.start);
+  else if(q.mode!=='prev')url.searchParams.set('mode',q.mode)
+ }
+ return url.href
+}
+let shareQuery;
+function shareView(current){
+ const q=current?shareQuery:null;
+ $('thisView').setAttribute('aria-pressed',String(!!q));$('homeView').setAttribute('aria-pressed',String(!q));
+ $('linkOut').value=linkFor(q);
+ const basis=q&&({custom:q.start,prev:'上一持股日',week:'一周前',month:'一个月前'})[q.mode];
+ txt('shareLabel',q?q.code+'.HK · '+q.date+' 对比 '+basis:'港股 CCASS 查询首页');
+ txt('shareNote',q?'对方打开后会按链接里的股票和日期重新查询。':'对方打开后可以自己选择股票和日期。');
+ txt('copyLink','复制链接')
+}
+function saveShare(){
+ shareQuery=null;
+ try{if(!report?.manual)shareQuery=params()}catch{}
+ $('nativeShare').hidden=typeof navigator.share!=='function';
+ $('thisView').disabled=!shareQuery;
+ shareView(!!shareQuery);
+ if(!shareQuery)txt('shareNote',report?.manual?'仅分享首页，本地持仓不会上传。':'可直接分享首页。填写有效的代码和日期后还能分享指定查询。');
+ $('shareBox').showModal()
+}
+$('thisView').onclick=()=>shareView(true);
+$('homeView').onclick=()=>shareView(false);
+$('linkOut').onclick=e=>e.target.select();
+$('copyLink').onclick=async()=>{
+ const f=$('linkOut'),value=f.value;
+ let ok=false;
+ try{await navigator.clipboard.writeText(value);ok=true}catch{
+  f.focus();f.select();f.setSelectionRange(0,value.length);
+  try{ok=document.execCommand('copy')}catch{}
+ }
+ if(f.value===value){
+  txt('copyLink',ok?'已复制':'复制链接');
+  txt('shareNote',ok?'链接已复制，可直接粘贴到聊天窗口。':'请长按上面的链接，选择「复制」。')
+ }
+};
+$('nativeShare').onclick=async()=>{
+ try{await navigator.share({title:'CCASS · 港股持股变动',url:$('linkOut').value})}
+ catch(e){if(e.name!=='AbortError')txt('shareNote','当前浏览器未开启系统分享，请复制链接。')}
+};
+function exportCSV(){
+ if(!report||!displayed.length)return;
+ const {a,b,co,manual}=report;
+ const lines=[['港股代码','证券名称','基准持股日','期末持股日','参与者编号','参与者名称','显示名','期初股数','期末股数','变动股数','期末占比(%)','占比变动(百分点)','来源']];
+ for(const r of displayed)lines.push([co.code+'.HK',co.full||co.name,a.date,b.date,r.id,r.full,r.name,r.a,r.b,r.delta,r.share==null?'':+r.share.toFixed(8),r.pp==null?'':+r.pp.toFixed(8),manual?'本地输入':'Webb-Site by Linux Group']);
+ download('\uFEFF'+lines.map(l=>l.map(csvText).join(',')).join('\r\n'),'text/csv;charset=utf-8','CCASS-'+co.code+'-'+a.date+'_'+b.date+(displayed.length===report.rows.length?'':'-筛选')+'.csv')
+}
+function parseLine(s){
+ const delimiter=s.includes('\t')?'\t':',',cols=[];let quote=false,word='';
+ for(let i=0;i<s.length;i++){
+  const c=s[i];
+  if(c==='"'){if(quote&&s[i+1]==='"'){word+='"';i++}else quote=!quote}
+  else if(c===delimiter&&!quote){cols.push(word.trim());word=''}
+  else word+=c
+ }
+ ensure(!quote,'引号未成对，请检查输入。');cols.push(word.trim());return cols
+}
+function localData(text,date){
+ const rows=new Map();let total=0;
+ const lines=text.trim().split(/\r?\n/);
+ ensure(lines.length<=10000,'本地输入每期最多 10,000 行。');
+ for(let i=0;i<lines.length;i++){
+  if(!lines[i].trim())continue;
+  const cols=parseLine(lines[i]);
+  if(!i&&/编号|編號|^id$|participant id|ccassid/i.test(cols[0]))continue;
+  const err=date+' 第 '+(i+1)+' 行';
+  const id=cols[0].toUpperCase(),full=cols[1];
+  ensure(cols.length===3&&/^[A-Z0-9][A-Z0-9._-]{0,31}$/.test(id)&&full,err+' 需要编号、名称、股数三列。');
+  ensure(!rows.has(id),err+' 编号重复，请先核对。');
+  const value=Number(cols[2].replaceAll(',',''));
+  ensure(/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(cols[2])&&integer(value)&&integer(total+value),err+' 的持股数须为非负整数。');
+  rows.set(id,{key:id,id,full,name:full,value});total+=value
+ }
+ ensure(rows.size,'请粘贴两期持仓。');return {rows,date,requested:date,total,issued:null,count:rows.size}
+}
+function openLocal(){
+ $('help').close();txt('localError','');
+ $('localCode').value=codeOf($('code').value);
+ const date=validDate($('date').value)?$('date').value:hk();
+ $('localA').max=$('localB').max=hk();
+ if(!$('textA').value)$('localA').value=baseDay(date,$('mode').value);
+ if(!$('textB').value)$('localB').value=date;
+ $('offline').showModal()
+}
+$('localForm').onsubmit=e=>{
+ e.preventDefault();
+ try{
+  const code=codeOf($('localCode').value),date=$('localB').value,start=$('localA').value;
+  ensure(code&&validDate(start)&&validDate(date)&&start<date&&date<=hk(),'请核对代码，基准日期须早于持股日期。');
+  const a=localData($('textA').value,start),b=localData($('textB').value,date);
+  const q={code,date,start,mode:'custom'},r=compare(a,b,{code,name:code+'.HK'},q,true);
+  stop();applyParams(q);$('offline').close();render(r);try{history.replaceState(null,'',linkFor(null))}catch{}
+ }catch(e){txt('localError',e.message)}
+};
+$('query').onsubmit=e=>{e.preventDefault();run()};
+$('query').oninput=markInput;
+$('mode').onchange=()=>{if($('mode').value==='custom'&&validDate($('date').value)&&(!$('start').value||$('start').value>=$('date').value))$('start').value=shift($('date').value,-7);markInput()};
+$('latest').onclick=()=>{$('date').value=hk();markInput();run()};
+$('retry').onclick=run;$('cancel').onclick=stop;
+all('#quick button').forEach(b=>b.onclick=()=>{$('code').value=b.dataset.code;markInput();run()});
+all('#tabs button').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab,$('filter').value));
+all('th button').forEach(b=>b.onclick=()=>{
+ const key=b.dataset.sort;
+ if(key==='delta'&&sorting==='delta'&&direction===1){sorting='abs';direction=-1}
+ else{direction=sorting===key?-direction:key==='name'?1:-1;sorting=key}
+ drawTable()
+});
+$('filter').oninput=drawTable;$('reset').onclick=()=>selectTab('all');
+$('clearFilter').onclick=()=>{selectTab(tab);$('filter').focus()};
+$('south').onclick=()=>selectTab('connect','',true);
+$('share').onclick=saveShare;$('csv').onclick=exportCSV;$('helpOpen').onclick=()=>$('help').showModal();
+all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+['manualOpen','manualRetry','manualHelp'].forEach(k=>$(k).onclick=openLocal);
+function init(){
+ const defaults={code:'00700',date:shift(hk(),-1),mode:'prev',start:''};
+ const p=new URLSearchParams(location.search);
+ if(!['code','date','start','mode'].some(k=>p.has(k))){applyParams(defaults);run(true);return}
+ const q={code:codeOf(p.get('code')||''),date:p.get('date')??defaults.date,start:p.get('start')||'',mode:p.has('start')?'custom':p.get('mode')||'prev'};
+ if(!q.code||!validDate(q.date)||q.date>hk()||!['prev','week','month','custom'].includes(q.mode)||(q.mode==='custom'&&(!validDate(q.start)||q.start>=q.date))){
+  applyParams({...defaults,code:q.code||''});
+  phase('链接中的查询条件无效','请在上方核对股票和日期，再点击查询。',false);return
+ }
+ applyParams(q);run()
+}
+init();
+</script>
+</body>
+</html>
