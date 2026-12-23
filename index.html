@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://webbsite-api.linuxgrp.com; frame-src 'self'; form-action 'none'; base-uri 'none'">
-<meta name="description" content="按港股代码和日期查询 CCASS 持股变化、港股通及参与者增减明细。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self' https://webbsite-api.linuxgrp.com https://mantledb.sh https://web.ifzq.gtimg.cn; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="查询港股 CCASS 持股、券商席位历史、价格成交量和净空仓，支持公开关注列表和 CSV 下载。">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#10263e">
 <meta property="og:title" content="CCASS · 港股持股变动">
@@ -339,6 +339,202 @@ html:lang(en) .tabs button{padding-inline:10px}
  html:lang(en) #language svg{display:none}
  html:lang(en) .rank{grid-template-columns:12px minmax(0,1fr) 13% 90px}
 }
+
+/* Market views and public list */
+#views{display:grid;grid-template-columns:repeat(4,1fr);padding:6px;background:#e5ebf3;gap:5px;border-radius:13px;margin-bottom:13px}
+#views button{font-size:15px;font-weight:600;min-height:43px;color:#445875;border-radius:9px;gap:8px;padding:6px}
+#views button:hover{background:#f5f8fc}
+#views [aria-pressed=true]{color:#154ebd;background:#fff;box-shadow:0 1px 5px #25426320}
+#views svg{width:19px;height:19px}
+#views span{white-space:normal;line-height:1.3}
+.fields.single{grid-template-columns:1.25fr 1.2fr .86fr}
+
+
+.favBox{padding:15px 22px;margin-top:14px}
+.favBox .between,.paneHeader,.external,.periods,.stockLinks,.subhead,.keyheading{flex-wrap:wrap}
+.favTitle,.stockLinks,.watchActions,.paneHeader,.external,.periods,.subhead,.keyheading{display:flex;align-items:center;gap:10px}
+.paneHeader,.subhead{justify-content:space-between}
+.favTitle{gap:7px;flex-wrap:wrap}
+.favTitle svg{color:#a76a08;fill:#ffdfa0}
+.publicLabel{font-size:12px;padding:2px 7px;color:#855816;background:#fff2d9;border-radius:5px;font-weight:550}
+#watchCount{font-size:13px;color:var(--sub)}
+.watchActions{gap:9px}
+.watchActions button{min-height:36px;font-size:13px;font-weight:550}
+#addStock,#addNow{border:1px solid #bfd4fa;color:var(--blue);background:#f0f6ff}
+#addStock:disabled,#addNow:disabled{opacity:.8;color:#385476}
+#watchRefresh,#editList{padding:4px 7px;border-radius:6px}
+#watchRefresh:hover,#editList:hover,#editList[aria-pressed=true]{background:#edf2fb;color:#185ad1}
+#watchNote{font-size:12px;color:#62758a;margin:5px 0 0;line-height:1.6}
+#watchNote.problem{color:#a55013}
+.stockLinks{gap:8px;max-height:228px;overflow:auto;padding:3px 1px;margin-top:8px}
+.stockLinks:empty{display:none}
+.symbolChip{border:1px solid #dbe3ee;background:#f9fbfe;display:inline-flex;align-items:stretch;max-width:100%;border-radius:8px}
+.symbolChip.active{border-color:#81a9ef;background:#f0f6ff}
+.symbolChip button{padding:7px 10px;min-height:38px;min-width:0;gap:7px;font-size:14px;border-radius:7px}
+.symbolChip b{color:#2458ad;font-weight:650;font-size:13px}
+.symbolChip span{max-width:215px;overflow:hidden;text-overflow:ellipsis}
+.symbolChip:hover{border-color:#819eda}
+.symbolChip .drop{color:var(--down);border-left:1px solid var(--line);border-radius:0 7px 7px 0;font-size:18px;padding:0 12px}
+#reference,.external a{font-size:13px;border-bottom:1px solid #aec8f1;font-weight:500;cursor:pointer}
+#reference{margin-left:auto}
+.paneHeader{margin:24px 0 13px}
+.panelPad{padding:21px 23px;margin:15px 0}
+.panelPad h3{font-size:17px}
+.panelPad p,.altHelp{line-height:1.65;font-size:14px;color:var(--sub)}
+.altHelp{margin:9px 0}
+.periods{gap:3px}
+.periods button{padding:6px 11px;font-weight:600;font-size:13px;min-height:36px;border-radius:6px;color:#455b73}
+.periods button[aria-pressed=true]{color:#1559d6;background:#e5efff}
+.external{gap:8px 18px;margin-top:12px}
+.altTable{margin-top:16px;overflow:hidden}
+.altTable .topline{flex-wrap:wrap;gap:8px}
+.altTable table{width:100%;min-width:700px}
+.altTable td,.altTable th{padding-block:13px}
+.altTable th{font-weight:600}
+.altTable .subhead{margin-bottom:10px}
+.altTable td:first-child{max-width:380px}
+.altTable .idx{display:inline-block;color:#8393a6;font-size:12px;width:32px;flex:none}
+.altTable .nameWrap{display:flex;align-items:center;gap:2px;overflow-wrap:anywhere}
+.altTable .nameWrap b{font-size:14px}
+.altTable .nameWrap>span:last-child{min-width:0}
+.altTable .nameWrap small{white-space:normal}
+.altTable .tight{white-space:nowrap}
+.holdShare{display:inline-block;min-width:8ch;font-size:14px}
+.shareline{display:inline-block;vertical-align:middle;width:66px;height:6px;border-radius:4px;margin-right:10px;background:#e7eef5;overflow:hidden;text-align:left}
+.shareline i{height:100%;background:#5189e8;display:block;border-radius:4px}
+#moreInfo{border-top:1px solid var(--line);padding-top:10px}
+.growthPlot{display:flex;height:196px;align-items:flex-end;gap:4px;border-bottom:1px solid #cedbeb;margin-top:15px;padding:0 3px;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#e7edf5 calc(25% - 1px),#e7edf5 25%)}
+.growthPlot button{display:flex;flex:1;min-width:0;align-items:flex-end;height:100%;border-radius:5px;position:relative}
+.growthPlot button:hover,.growthPlot button[aria-pressed=true]{background:#e5efffaa}
+.growthPlot button span{background:#85afe9;width:100%;max-width:52px;display:block;border-radius:4px 4px 0 0}
+.growthPlot button[aria-pressed=true] span{background:#225cc4}
+.growthPlot button.missing span{background:none;border-radius:0;border-bottom:2px dashed #8995a6}
+.plotCaption{font-size:13px;color:var(--sub);margin-top:7px}
+#barInfo{padding:10px 12px;background:#f1f6ff;font-size:14px;color:#244c89;margin-top:12px;border-radius:8px}
+#weeklyFiles{padding-top:8px;max-width:100%}
+#shortLocal{margin:12px 0;font-size:14px}
+#shortLocal summary{cursor:pointer;color:#23589c}
+#shortLocal p{font-size:13px;margin:5px 0}
+.weeklyTable th:first-child,.weeklyTable td:first-child{min-width:120px;white-space:nowrap}
+.altGrid{margin:0 0 14px}
+.altGrid strong{font-size:clamp(19px,1.9vw,26px)}
+#weeklyNotice{margin:14px 0 0}
+#astroNote{font-size:13px;margin-top:12px}
+#watchAsk{max-width:390px}
+#watchAsk .between{margin-top:15px}
+#watchRemove{background:#ad402d;color:white}
+#watchAsk p{overflow-wrap:anywhere}
+@media(max-width:900px){
+ #views button{font-size:14px}
+ .panelPad{padding:16px}
+ #reference{margin-left:0}
+ .fields.single{grid-template-columns:1fr 1fr}
+ .fields.single #go{grid-column:1/-1}
+
+
+ .watchActions{gap:5px}
+ .altTable td:first-child,.altTable th:first-child{min-width:172px;max-width:180px}
+}
+@media(max-width:610px){
+ #views{gap:2px;padding:4px;margin-bottom:10px}
+ #views button{flex-direction:column;gap:5px;font-size:12px;min-height:61px;line-height:1.3;padding:4px 1px}
+ #views svg{width:17px;height:17px}
+ #views button span{display:block}
+ .favBox{margin-top:11px;padding:12px 14px}
+ .favBox .between{gap:6px}
+ .favTitle h3{font-size:15px}
+ .watchActions{width:100%;justify-content:flex-start}
+ .watchActions #addStock{margin-right:auto;padding:0 10px}
+ .watchActions button{font-size:13px}
+ #watchRefresh,#editList{padding:2px 5px}
+ .stockLinks{max-height:156px}
+ .symbolChip button{min-height:37px;font-size:13px}
+ .symbolChip span{max-width:165px}
+ .paneHeader{margin:18px 1px 12px}
+ .paneHeader h2{font-size:19px}
+ .panelPad{padding:14px 12px}
+ .panelPad h3{font-size:16px}
+ .panelPad p{font-size:13px}
+ .periods button{font-size:12px;padding:5px 8px}
+ .growthPlot{height:158px;gap:2px}
+ .altTable .search{width:100%}
+ .altTable .idx{width:21px}
+ .altTable .nameWrap b{font-size:13px}
+ .altTable td:first-child,.altTable th:first-child{min-width:144px;max-width:154px}
+ .altGrid .metric{padding:14px 10px}
+ .altGrid strong{font-size:clamp(15px,4.45vw,20px)}
+ .altGrid .metric small{font-size:12px}
+ .altGrid .metric .cap{font-size:12px}
+
+
+ .external a{font-size:13px}
+ .tablecard table{font-size:13px}
+ .altTable .scroller{max-height:550px}
+}
+@media(max-width:365px){
+ .fields.single{grid-template-columns:1fr}
+ #views button{font-size:11.5px}
+ .altGrid strong{font-size:15px}
+}
+
+.chartBox{position:relative;min-width:0;width:100%;height:385px;margin:6px 0;touch-action:pan-y;cursor:crosshair;outline-offset:1px}
+.chartBox svg{width:100%;height:100%;stroke:none;fill:var(--ink);font-family:var(--font);font-size:12px;overflow:visible}
+.priceRead{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;padding:10px 12px;background:#f3f7fc;border-radius:9px;font-size:13px;color:var(--sub)}
+.priceRead b{font-weight:600;color:var(--ink)}
+.priceRead b.up{color:var(--up)}.priceRead b.down{color:var(--down)}
+.fileRow{margin-top:15px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fileRow input{max-width:100%;font-size:13px}
+.fileRow button{font-size:13px}
+.chartBox .grid{stroke:#e3ebf4;stroke-width:1}
+.chartBox .axis{fill:#63758b}
+.priceTable td:first-child,.priceTable th:first-child{min-width:118px;white-space:nowrap}
+.priceTable td:first-child{font-weight:600}
+.priceHint{font-size:13px;margin:8px 0;color:var(--sub)}
+@media(max-width:560px){.chartBox{height:335px}.priceRead{gap:6px 9px;padding:7px;font-size:12px}.chartBox svg{font-size:11px}.fileRow .btn{min-height:35px}}
+
+tr.expandable{cursor:pointer}
+tr.expandable:hover td,tr.expanded td{background:#eff5ff}
+tr.expandable td:first-child{position:relative;padding-left:35px}
+tr.expandable td:first-child:before{content:'';position:absolute;width:7px;height:7px;left:17px;top:calc(50% - 4px);border:solid #4470b7;border-width:0 1.7px 1.7px 0;transform:rotate(-45deg)}
+tr.expanded td:first-child:before{transform:rotate(45deg);top:calc(50% - 6px)}
+tr.expandable td:first-child b{color:#2058b0}
+.histLine>td:first-child{position:static;min-width:0;max-width:0;width:auto;padding:0;white-space:normal;box-shadow:none;background:#f1f6fc}
+.historyBlock{position:sticky;left:0;text-align:left;background:#f1f6fc;padding:18px 22px;max-width:100%;min-width:0}
+.histTitle{font-size:15px;color:#194679;max-width:95%;overflow-wrap:anywhere;font-weight:650}
+.histTop,.histActions,.histPresets{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.histTop{flex-wrap:nowrap;justify-content:space-between}
+.histActions{align-items:end;margin:11px 0 6px}
+.histActions label{flex:1 1 130px;max-width:200px;min-width:0}
+.histActions input[type=date]{font-size:15px;height:38px;margin-top:3px;min-width:0}
+.histActions button{height:38px;font-size:14px;background:white}
+.histActions button.primary{background:var(--blue)}
+.histPresets{margin-bottom:10px;gap:10px 15px}
+.histPresets button{font-size:13px;color:#1c58b1;min-height:29px}
+.histLoad{font-size:13px;font-weight:540;color:#3c5370;margin-bottom:7px;line-height:1.5}
+.histLoad.down{color:var(--down)}
+.histScroll{max-height:264px;overflow-y:auto;background:#fff;border-radius:9px;border:1px solid #d9e4f2;overscroll-behavior:contain}
+.histGrid{display:grid;grid-template-columns:1.2fr 1.4fr 1.2fr 1fr;align-items:center;gap:6px;text-align:right;font-size:14px;padding:7px 15px;border-bottom:1px solid #e9eff6;line-height:1.4}
+.histGrid>span:first-child{text-align:left}
+.histHead{font-size:13px;font-weight:600;color:#426188;position:sticky;top:0;background:#f8fbff}
+.histNote{font-size:12px;margin-top:8px;color:#536b85}
+.histActions button:disabled{opacity:.48}
+@media(max-width:780px){
+ tr.expandable td:first-child{position:sticky;left:0;padding-left:23px}
+ tr.expandable td:first-child:before{left:8px}
+ .histLine>td:first-child{position:static!important;padding:0!important;width:auto!important;min-width:0!important;max-width:0!important}
+ .historyBlock{padding:12px 9px}
+ .histGrid{grid-template-columns:1fr 1.13fr 1.03fr;font-size:12px;gap:3px;padding:8px 5px}
+ .histGrid>span:last-child{display:none}
+ .histActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .histActions input[type=date]{font-size:14px;padding:0 3px}
+ .histActions label{font-size:13px;max-width:none}
+ .histTitle{font-size:14px}
+ .histActions .btn{font-size:13px;padding:0 6px}
+ .histActions .histStop{grid-column:1/-1}
+ .histScroll{max-height:236px}
+}
+.rowTip{font-size:13px;color:#51657a;padding:0 22px 11px}
+@media(max-width:560px){.rowTip{font-size:12px;padding:0 12px 10px}.histGrid{font-size:12px}.histGrid span{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -363,6 +559,12 @@ html:lang(en) .tabs button{padding-inline:10px}
  </div>
 </div></header>
 <main class="wrap">
+ <nav id="views" aria-label="查询视图">
+  <button data-view="holdings"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg><span>CCASS 持股</span></button>
+  <button data-view="changes"><svg viewBox="0 0 24 24"><path d="M4 8h15l-4-4m5 12H5l4 4"/></svg><span>持股变动</span></button>
+  <button data-view="price"><svg viewBox="0 0 24 24"><path d="M5 3v4m0 7v7M3 7h4v7H3zm9-5v8m0 6v5m-2-11h4v6h-4zm9-7v3m0 6v9M17 6h4v6h-4z"/></svg><span>价格与成交量</span></button>
+  <button data-view="short"><svg viewBox="0 0 24 24"><path d="M4 3v17h17M7 7l5 5 3-3 6 6m0-5v5h-5"/></svg><span>累计沽空</span></button>
+ </nav>
  <form class="card controls" id="query" autocomplete="off">
   <div class="fields" id="fields">
    <label><span class="caption">港股代码</span><span class="input"><input id="code" type="text" inputmode="numeric" autocapitalize="characters" spellcheck="false" required maxlength="16" placeholder="例如 00700"><span>HK</span></span></label>
@@ -376,6 +578,19 @@ html:lang(en) .tabs button{padding-inline:10px}
    <span class="sub" id="hint">按香港日期查询 · 股数为日终持仓</span>
   </div>
  </form>
+<section class="card favBox" aria-labelledby="favHeading">
+ <div class="between">
+  <div class="favTitle"><svg viewBox="0 0 24 24"><path d="M12 2.4l3 6 6.7 1-4.9 4.7 1.2 6.7-6-3.1-6 3.1 1.2-6.7-4.9-4.7L9 8.4Z"/></svg><h3 id="favHeading">我的关注列表</h3><span id="watchCount"></span><span class="publicLabel">公开共用</span></div>
+  <div class="watchActions"><button id="addStock" class="btn"></button><button id="watchRefresh"><svg viewBox="0 0 24 24"><path d="M19 9a8 8 0 1 0 .3 5M20 4v6h-6"/></svg>刷新</button><button id="editList" aria-pressed="false">管理</button></div>
+ </div>
+ <div id="stockLinks" class="stockLinks"></div>
+ <p id="watchNote" role="status"></p>
+</section>
+<dialog id="watchAsk"><h3 id="confirmTitle">从公开列表移除</h3><p id="removeLabel"></p><div class="between"><button id="keepStock" class="btn">取消</button><button id="watchRemove" class="btn">确认移除</button></div></dialog>
+<section id="market" hidden>
+ <div class="paneHeader"><div class="rname"><h2 id="marketName"></h2><span class="tag" id="marketCode"></span></div><a id="marketLink" rel="noopener noreferrer" target="_blank"></a></div>
+ <div id="marketBody"></div>
+</section>
  <noscript>请在启用 JavaScript 的浏览器中打开此链接。 Please enable JavaScript to use this page.</noscript>
  <div id="status" class="card" role="status" hidden>
   <span class="spinner" id="spinner"></span><h2 id="phase"></h2><p id="message"></p>
@@ -384,7 +599,7 @@ html:lang(en) .tabs button{padding-inline:10px}
  </div>
  <section id="result" hidden>
   <div class="heading">
-   <div class="rname"><h2 id="company"></h2><span class="tag" id="ticker"></span></div>
+   <div class="rname"><h2 id="company"></h2><span class="tag" id="ticker"></span><a id="reference" target="_blank" rel="noopener noreferrer" hidden></a></div>
    <div class="dates"><span>实际持股日</span><div class="datepair"><time id="dateA"></time><svg><use href="#rightI"/></svg><time id="dateB"></time></div></div>
   </div>
   <div id="alerts" role="status"></div>
@@ -406,6 +621,7 @@ html:lang(en) .tabs button{padding-inline:10px}
   </div>
   <section class="card tablecard" id="tablecard">
    <div class="between topline"><div class="row"><h3>参与者明细</h3><span class="little" id="nshow"></span></div><button class="btn" id="csv" title="导出当前筛选结果"><svg><use href="#saveI"/></svg>导出 CSV</button></div>
+   <p id="changeTip" class="rowTip"></p>
    <div class="between tabletools">
     <div class="tabs" id="tabs" aria-label="持股变动筛选">
      <button data-tab="all">全部</button><button data-tab="changed">有变动</button><button data-tab="up">增加</button><button data-tab="down">减少</button><button data-tab="connect">港股通</button><button data-tab="new">新增</button><button data-tab="exit">退出</button>
@@ -440,6 +656,8 @@ html:lang(en) .tabs button{padding-inline:10px}
  <p>按来源的参与者标识匹配两期。变动股数为期末减期初。新增、退出仅指在两份记录中出现或消失。正数表示持仓增加，负数表示减少。前五排名使用同一比例尺，点选可定位明细。</p>
  <p>总持股包含未披露姓名的投资者，其合计单列，不计入排名和变动参与者数。港股通为 A00003（沪）及 A00004（深）之和。占比以当期来源的 CCASS 内外股数之和为分母。股份拆合、发行及代码变更可能影响比较。</p>
  <h3>分享与数据</h3>
+ <p>关注列表公开共用，任何访客都能查看、添加和移除股票。仅在 MantleDB 存放股票代码、公开简称及添加时间。请勿用于保密研究或记录私人持仓。</p>
+ <p>腾讯财经提供不复权日线，价格和成交量仅供网页查看。点击持股或变动表中的参与者可展开并下载每日记录。累计沽空显示证监会周报衍生区间、按股数计算的周变化和空仓市值排名。未列示不等于零。原表精确值可在本机导入查看。</p>
  <p>点击右上角的「分享」可发送查询首页或带股票代码和日期的链接。收件人打开后会重新查询。链接不会带上本地输入的持仓明细。导出 CSV 仅包含当前筛选的明细。</p>
  <p>在线查询通过 HTTPS 直接向第三方 Linux Group 请求代码及指定日期的记录，无需本地服务。数据经该站整理，覆盖及更新时间取决于来源。页面只做内部核对，重要数据请查阅 <a href="https://www3.hkexnews.hk/sdw/search/searchsdw_c.aspx" rel="noopener noreferrer" target="_blank">港交所披露易</a>。请遵守各来源的使用条件。</p>
  <button class="btn" id="manualHelp">用自有持仓表在本地对比</button>
@@ -475,6 +693,7 @@ html:lang(en) .tabs button{padding-inline:10px}
 const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
 // Bind the page's own labels once. Incoming participant data is rendered separately.
 const english={
+ "查询视图":"Market views","CCASS 持股":"Holdings","持股变动":"Changes","价格与成交量":"Price & volume","累计沽空":"Short positions","我的关注列表":"My watchlist","公开共用":"Public · shared","刷新":"Refresh","管理":"Manage","从公开列表移除":"Remove from the shared list","取消":"Cancel","确认移除":"Remove for everyone","关注列表公开共用，任何访客都能查看、添加和移除股票。仅在 MantleDB 存放股票代码、公开简称及添加时间。请勿用于保密研究或记录私人持仓。":"The watchlist is public. Anyone can view, add or remove stocks. MantleDB stores only stock codes, public names and addition times. Do not use it for private holdings or confidential research.","腾讯财经提供不复权日线，价格和成交量仅供网页查看。点击持股或变动表中的参与者可展开并下载每日记录。累计沽空显示证监会周报衍生区间、按股数计算的周变化和空仓市值排名。未列示不等于零。原表精确值可在本机导入查看。":"Tencent Finance supplies unadjusted daily bars for this page. Select any participant in Holdings or Changes to view and export daily holdings. The short view shows size ranges, weekly changes in shares and value ranks derived from SFC reports. Missing entries are not zeros. Load official CSVs locally for exact figures.",
  "CCASS · 港股持股变动": "CCASS · HK Shareholding Changes",
  "港股持股变动": "HK Shareholding Changes",
  "使用说明": "Help",
@@ -613,7 +832,7 @@ const english={
  "仅在一期出现的编号，另一期按零处理。合计以所填记录为限。": "An ID missing on one date counts as zero for that date. Totals cover only the rows you enter.",
  "在线查询通过 HTTPS 直接向第三方 Linux Group 请求代码及指定日期的记录，无需本地服务。数据经该站整理，覆盖及更新时间取决于来源。页面只做内部核对，重要数据请查阅": "Your browser requests stock and holdings data directly from Linux Group over HTTPS. Coverage and timing depend on that provider. The page checks totals internally. Verify important figures on"
 };
-const enStocks={
+const enStocks={'07687':'EACON',
  '00700':'Tencent','09988':'Alibaba','01810':'Xiaomi','03690':'Meituan','00005':'HSBC','00941':'China Mobile','00388':'HKEX','01211':'BYD','02318':'Ping An','00939':'China Construction Bank','01398':'ICBC','03988':'Bank of China','00883':'CNOOC','00981':'SMIC','09618':'JD.com','09888':'Baidu','01024':'Kuaishou','02800':'Tracker Fund of Hong Kong','09999':'NetEase','09961':'Trip.com','09868':'XPeng','02015':'Li Auto','09633':'Nongfu Spring','00001':'CK Hutchison','00016':'Sun Hung Kai Properties','01299':'AIA','09992':'Pop Mart','00857':'PetroChina','02269':'WuXi Biologics','02359':'WuXi AppTec','01801':'Innovent Biologics','01548':'GenScript Biotech'
 };
 const enAliases={
@@ -663,16 +882,21 @@ function translateUI(){
  $('languageLabel').textContent=L('EN','中文');
  btn.title=L('切换到英文 / Switch to English','Switch to Chinese / 切换到中文');
  btn.setAttribute('aria-label',btn.title);
- if(report&&!$('result').hidden)render(report,true);
+ renderWatch();if(currentMarket)renderMarket();else if(report&&!$('result').hidden)render(report,true);
  else if(!$('status').hidden&&statusText)phase(...statusText);
- else txt('goText','查询变动');
+ else labelButton();
  $('toast').hidden=true;
 }
 function switchLanguage(){
+ const historyView=drawer?.currentView();
  lang=L('en','zh');
  try{localStorage.setItem(langKey,lang)}catch{}
  try{const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u)}catch{}
- translateUI()
+ translateUI();
+ if(historyView&&['holdings','changes'].includes(view)){
+  const row=all('tr.expandable').find(el=>el.dataset.person===historyView.key);
+  if(row){row.resumeRange=historyView;row.click()}
+ }
 }
 function localizedRow(r,manual){
  if(manual)return;
@@ -705,7 +929,7 @@ function codeOf(v){
  return m&&+m[1]?m[1].padStart(5,'0'):''
 }
 const shortCode=code=>String(Number(code)).padStart(4,'0');
-const symbols={'00700':'腾讯控股','09988':'阿里巴巴','01810':'小米集团','03690':'美团','00005':'汇丰控股','00941':'中国移动','00388':'香港交易所','01211':'比亚迪股份','02318':'中国平安','00939':'建设银行','01398':'工商银行','03988':'中国银行','00883':'中国海洋石油','00981':'中芯国际','09618':'京东集团','09888':'百度集团','01024':'快手','02800':'盈富基金','09999':'网易','09961':'携程集团','09868':'小鹏汽车','02015':'理想汽车','09633':'农夫山泉','00001':'长和','00016':'新鸿基地产','01299':'友邦保险','09992':'泡泡玛特','00857':'中国石油股份','02269':'药明生物','02359':'药明康德','01801':'信达生物','01548':'金斯瑞生物科技'};
+const symbols={'07687':'易控智驾','00700':'腾讯控股','09988':'阿里巴巴','01810':'小米集团','03690':'美团','00005':'汇丰控股','00941':'中国移动','00388':'香港交易所','01211':'比亚迪股份','02318':'中国平安','00939':'建设银行','01398':'工商银行','03988':'中国银行','00883':'中国海洋石油','00981':'中芯国际','09618':'京东集团','09888':'百度集团','01024':'快手','02800':'盈富基金','09999':'网易','09961':'携程集团','09868':'小鹏汽车','02015':'理想汽车','09633':'农夫山泉','00001':'长和','00016':'新鸿基地产','01299':'友邦保险','09992':'泡泡玛特','00857':'中国石油股份','02269':'药明生物','02359':'药明康德','01801':'信达生物','01548':'金斯瑞生物科技'};
 const aliases={A00003:'港股通（沪）',A00004:'港股通（深）',C00019:'汇丰银行',C00010:'花旗银行',C00039:'渣打银行（香港）',C00033:'中国银行（香港）',C00093:'法国巴黎银行',C00040:'中国工商银行（亚洲）',C00074:'德意志银行',C00016:'星展银行',C00018:'恒生银行',C00003:'东亚银行',B01161:'瑞银证券香港',B01451:'高盛（亚洲）证券',B01274:'摩根士丹利香港证券',B01955:'富途证券国际',B01590:'盈透证券香港',B01130:'中银国际证券',B01224:'美林远东',B01565:'国泰君安证券（香港）',B01284:'恒生证券',B01842:'交银国际证券',B01148:'招商证券（香港）',B01228:'中信证券经纪（香港）',B01654:'中金公司香港证券',B01089:'汇丰证券经纪（亚洲）',B01353:'大华继显（香港）',B01110:'摩根大通经纪（香港）',C00113:'荷兰银行清算',B01832:'瑞穗证券亚洲'};
 const channels=['A00003','A00004'];
 const txt=(id,t)=>{$(id).textContent=tr(t)};
@@ -720,7 +944,7 @@ let toastTimer;
 function toast(s){txt('toast',s);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4200)}
 let live=null, report=null, displayed=[],tab='all',sorting='abs',direction=-1;
 function params(){
- const code=codeOf($('code').value),date=$('date').value,mode=$('mode').value,start=$('start').value;
+ const code=codeOf($('code').value),date=$('date').value,mode=view==='changes'?$('mode').value:'prev',start=$('start').value;
  ensure(code,'请输入 1 至 5 位港股代码，例如 700 或 00700.HK。');
  ensure(validDate(date)&&date<=hk(),'请填写正确的持股日期，最晚可选香港今天。');
  ensure(['custom','week','month','prev'].includes(mode),'请重新选择对比基准。');
@@ -731,8 +955,10 @@ function markInput(){
  const code=codeOf($('code').value),date=$('date').value;
  all('#quick button').forEach(e=>e.classList.toggle('on',e.dataset.code===code));
  $('date').max=hk();$('start').max=validDate(date)?shift(date,-1):hk();
- $('customWrap').hidden=$('mode').value!=='custom';$('start').disabled=$('customWrap').hidden;$('start').required=!$('start').disabled;
+ $('customWrap').hidden=view!=='changes'||$('mode').value!=='custom';$('start').disabled=$('customWrap').hidden;$('start').required=!$('start').disabled;
  $('fields').classList.toggle('custom',!$('customWrap').hidden);
+ updateAdd();all('#stockLinks .symbolChip').forEach(chip=>chip.classList.toggle('active',chip.querySelector('b')?.textContent===code));
+ if(view!=='changes'){txt('hint',marketHint());$('hint').style.color='';return}
  if(!report||$('result').hidden)return;
  let dirty=true;
  try{dirty=report.manual||JSON.stringify(params())!==JSON.stringify(report.query)}catch{}
@@ -744,11 +970,11 @@ function applyParams(q){
  $('start').value=q.start||shift(q.date,-7);markInput()
 }
 function stop(){
- if(live)live.abort();live=null;$('status').hidden=true;$('go').removeAttribute('aria-busy');txt('goText','查询变动')
+ if(live)live.abort();live=null;$('status').hidden=true;$('go').removeAttribute('aria-busy');labelButton()
 }
 function phase(title,msg,loading=true){
  statusText=[title,msg,loading];$('status').hidden=false;$('result').hidden=true;$('spinner').hidden=!loading;$('cancel').hidden=!loading;$('retryRow').hidden=loading;
- txt('phase',title);txt('message',msg);txt('goText',loading?'查询中…':'查询变动');$('go').setAttribute('aria-busy',String(loading))
+ txt('phase',title);txt('message',msg);txt('goText',loading?'查询中…':'查询变动');$('go').setAttribute('aria-busy',String(loading));labelButton()
 }
 async function request(path,body,signal){
  const ctrl=new AbortController(),abort=()=>ctrl.abort(),timer=setTimeout(abort,22000);
@@ -778,7 +1004,7 @@ async function issuer(q,signal){
  ensure(pool.length,['没有找到 '+q.code+'.HK 的上市证券。请核对代码，近期上市或已退市的证券可能尚未收录。','No listing found for '+q.code+'.HK. Check the code. New or delisted securities may be missing.']);
  ensure(new Set(pool.map(x=>x.i)).size===1,'该代码对应多个证券，无法可靠确定所选日期的标的，请通过披露易核对。');
  const info=org.orgInfo||{};
- return {id:pool[0].i,code:q.code,name:info.cName||info.org||q.code+'.HK',full:info.org||info.cName||'',isin:''}
+ return {id:pool[0].i,code:q.code,currency:pool[0].curr||'',first:validDate(info.firstTrade)?info.firstTrade:'',name:info.cName||info.org||q.code+'.HK',full:info.org||info.cName||'',isin:''}
 }
 async function holdings(co,asOf,signal){
  const data=[],seen=new Set(),size=2000;
@@ -810,11 +1036,13 @@ async function holdings(co,asOf,signal){
  for(const r of data){
   const id=String(r.CCASSID||'').trim().toUpperCase(),key='p'+r.partID;
   const full=String(r.partName||id||'具名投资者').trim();
-  rows.set(key,{key,id,full,noName:!r.partName&&!id,name:aliases[id]||full,value:r.holding})
+  rows.set(key,{key,id,full,last:r.atDate||'',noName:!r.partName&&!id,name:aliases[id]||full,value:r.holding})
  }
  if(unnamed>0||s.NCIPcnt>0)rows.set('anon',{key:'anon',id:'',name:'未具名投资者合计',full:'未具名投资者合计',value:unnamed});
  const issued=integer(s.nonCCASS)&&Number.isSafeInteger(s.Ctot+s.nonCCASS)?s.Ctot+s.nonCCASS:null;
- return {date:s.atDate,requested:asOf,rows,total:s.Ctot,issued,count:expected,issuerName:header.stockFloating?.[0]?.Name1}
+ const snapshot={date:s.atDate,requested:asOf,rows,total:s.Ctot,issued,count:expected,issuerName:header.stockFloating?.[0]?.Name1};
+ if(!signal.aborted)rememberDay(co,snapshot);
+ return snapshot
 }
 function compare(a,b,co,query,manual=false){
  ensure(a.date<b.date,['两个日期实际都落在 '+b.date+'。请选择更早的基准日，或使用「上一持股日」。','Both dates refer to '+b.date+'. Choose an earlier start date or select Prior record.']);
@@ -831,7 +1059,8 @@ function compare(a,b,co,query,manual=false){
 async function run(landing=false){
  let q;
  try{q=params()}catch(e){toast(e.message);return}
- stop();report=null;displayed=[];blank($('body'));$('code').value=q.code;markInput();
+ closeHistory();chartObserver?.disconnect();chartDay="";stop();report=null;displayed=[];blank($('body'));$('code').value=q.code;markInput();
+ $('market').hidden=true;blank($('marketBody'));currentMarket=null;currentCompany=null;holdingSearch='';selectedShort='';$('explain').hidden=false;
  const ctrl=new AbortController(),sig=ctrl.signal;live=ctrl;
  const wait=(title,msg)=>{if(!sig.aborted)phase(title,msg)};
  txt('hint','按香港日期查询 · 股数为日终持仓');$('hint').style.color='';
@@ -839,6 +1068,27 @@ async function run(landing=false){
  wait(['正在核对 '+q.code+'.HK','Checking '+q.code+'.HK'],'查询证券代码及上市信息');
  try{
   const co=await issuer(q,sig);
+  if(sig.aborted)return;
+  currentCompany=co;
+  if(view!=='changes'){
+   const m={query:q,co};
+   if(view==='holdings'){
+    wait('正在读取期末持股',q.code+'.HK  ·  '+q.date);
+    m.snapshot=await holdings(co,q.date,sig)
+
+   }else if(view==='price'){
+    wait(['正在读取不复权日线','Loading unadjusted prices'],q.code+'.HK  ·  '+q.date);
+    m.prices=importedPrices.has(q.code)?[]:await loadTencent(co,q,sig).catch(()=>[]);
+   }else if(view==='short'){
+    wait(['正在核对报告周','Checking weekly reports'],q.code+'.HK  ·  '+q.date);
+    [m.weekly,m.capital]=await Promise.all([loadWeekly().catch(()=>null),loadCapital(co.code,sig)])
+   }
+   if(sig.aborted)return;
+   currentMarket=m;
+   renderMarket();
+   if(landing!==true)try{history.replaceState(null,'',linkFor(q))}catch{}
+   return
+  }
   wait('正在读取期末持股',q.code+'.HK  ·  '+q.date);
   const b=await holdings(co,q.date,sig);
   const when=q.mode==='custom'?q.start:baseDay(b.date,q.mode);
@@ -851,7 +1101,7 @@ async function run(landing=false){
   if(landing!==true)try{history.replaceState(null,'',linkFor(q))}catch{}
  }catch(e){
   if(!sig.aborted){
-   report=null;phase([q.code+'.HK · 暂时无法完成查询',q.code+'.HK · Unable to load holdings'],e.phrase||e.message||'请检查网络后再试。',false)
+   report=null;currentMarket=null;$('market').hidden=true;phase([q.code+'.HK · 暂时无法完成查询',q.code+'.HK · Unable to load holdings'],e.phrase||e.message||'请检查网络后再试。',false)
   }
  }finally{if(live===ctrl)live=null}
 }
@@ -867,12 +1117,18 @@ function rankList(parent,ranked,max,positive){
   bar.style.width=(r.abs/max*100)+'%';track.append(bar);
   el.title=[r.id,r.full,L('变动 '+signed(r.delta)+' 股','Change of '+signed(r.delta)+' shares')].filter(Boolean).join(' · ');
   el.append(make('i','',String(i+1)),make('span','labelname',r.name),track,make('b',color(r.delta),signed(r.delta)));
-  el.addEventListener('click',()=>selectTab('all',r.id||r.full,true));root.append(el)
+  el.addEventListener('click',()=>{
+   selectTab('all',r.id||r.full,true);
+   const found=Array.from($('body').rows).find(line=>line.dataset.person===r.key);
+   if(found?.classList.contains('expandable'))found.click()
+  });root.append(el)
  }
 }
 function render(r,keepView=false){
  const scroller=$('scroller'),top=scroller.scrollTop,left=scroller.scrollLeft;
  report=r;const {a,b,co,query:q,manual,rows}=r;
+ webblink($('reference'),co,'changes',b.date);
+ $('changeTip').hidden=manual;txt('changeTip',L('点击参与者展开每日持股和变动，可自定义日期及下载。','Select a participant for daily holdings, custom dates and CSV export.'));
  $('status').hidden=true;$('result').hidden=false;$('go').removeAttribute('aria-busy');txt('goText','查询变动');
  $('source').hidden=manual;
  for(const row of rows)localizedRow(row,manual);
@@ -913,10 +1169,11 @@ function selectTab(t,filter='',scroll=false){
 }
 function drawTable(){
  if(!report)return;
+ closeHistory();
  const q=$('filter').value.trim().toUpperCase();
  $('clearFilter').hidden=!q;
  all('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
- all('th button').forEach(b=>{
+ all('#tablecard th button').forEach(b=>{
   const th=b.parentElement;th.removeAttribute('aria-sort');
   if(b.dataset.sort===sorting)th.setAttribute('aria-sort',direction===1?'ascending':'descending');
   if(b.dataset.sort==='delta')b.textContent=tr(sorting==='abs'?'变动股数 · 按绝对值':'变动股数')
@@ -937,6 +1194,7 @@ function drawTable(){
   identity.append(name,sub);
   const delta=make('td',color(r.delta));delta.append(make('strong','',signed(r.delta)));
   line.append(identity,delta,make('td','',num(r.a)),make('td','',num(r.b)),make('td','',pct(r.share)),make('td',color(r.pp),pp(r.pp)));
+  if(!report.manual)historyLink(line,identity,r,report.co,report.b.date);
   frag.append(line)
  }
  $('body').replaceChildren(frag);$('scroller').scrollTop=0;
@@ -955,6 +1213,9 @@ function linkFor(q){
  url.searchParams.set('lang',lang);
  if(q){
   url.searchParams.set('code',q.code);
+  if(view!=='changes')url.searchParams.set('view',view);
+  if(view==='short')url.searchParams.set('weeks',shortSpan);
+  if(view==='price')url.searchParams.set('range',priceSpan);
   url.searchParams.set('date',q.date);
   if(q.mode==='custom')url.searchParams.set('start',q.start);
   else if(q.mode!=='prev')url.searchParams.set('mode',q.mode)
@@ -967,7 +1228,7 @@ function shareView(current){
  $('thisView').setAttribute('aria-pressed',String(!!q));$('homeView').setAttribute('aria-pressed',String(!q));
  $('linkOut').value=linkFor(q);
  const basis=q&&({custom:q.start,prev:'上一持股日',week:'一周前',month:'一个月前'})[q.mode];
- txt('shareLabel',q?q.code+'.HK · '+q.date+L(' 对比 ',' vs ')+tr(basis):'港股 CCASS 查询首页');
+ txt('shareLabel',q?q.code+'.HK · '+(view==='changes'?q.date+L(' 对比 ',' vs ')+tr(basis):L(...modeNames[view])+(view==='price'?'':' · '+q.date)):'港股 CCASS 查询首页');
  txt('shareNote',q?'对方打开后会按链接里的股票和日期重新查询。':'对方打开后可以自己选择股票和日期。');
  txt('copyLink','复制链接')
 }
@@ -1055,7 +1316,7 @@ $('localForm').onsubmit=e=>{
   ensure(code&&validDate(start)&&validDate(date)&&start<date&&date<=hk(),'请核对代码，基准日期须早于持股日期。');
   const a=localData($('textA').value,start),b=localData($('textB').value,date);
   const q={code,date,start,mode:'custom'},r=compare(a,b,{code,name:code+'.HK'},q,true);
-  stop();applyParams(q);$('offline').close();render(r);try{history.replaceState(null,'',linkFor(null))}catch{}
+  closeHistory();chartObserver?.disconnect();stop();currentMarket=null;currentCompany=null;$('market').hidden=true;blank($('marketBody'));$('explain').hidden=false;view='changes';applyParams(q);prepareMode();$('offline').close();render(r);try{history.replaceState(null,'',linkFor(null))}catch{}
  }catch(e){txt('localError',e.message)}
 };
 $('query').onsubmit=e=>{e.preventDefault();run()};
@@ -1065,7 +1326,7 @@ $('latest').onclick=()=>{$('date').value=hk();markInput();run()};
 $('retry').onclick=run;$('cancel').onclick=stop;
 all('#quick button').forEach(b=>b.onclick=()=>{$('code').value=b.dataset.code;markInput();run()});
 all('#tabs button').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab,$('filter').value));
-all('th button').forEach(b=>b.onclick=()=>{
+all('#tablecard th button').forEach(b=>b.onclick=()=>{
  const key=b.dataset.sort;
  if(key==='delta'&&sorting==='delta'&&direction===1){sorting='abs';direction=-1}
  else{direction=sorting===key?-direction:key==='name'?1:-1;sorting=key}
@@ -1080,6 +1341,10 @@ all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 function init(){
  const defaults={code:'00700',date:shift(hk(),-1),mode:'prev',start:''};
  const p=new URLSearchParams(location.search);
+ if(modes.includes(p.get('view')))view=p.get('view');
+ if(['1M','3M','6M','12M','60M'].includes(p.get('range')))priceSpan=p.get('range');
+ if([13,26,52].includes(Number(p.get('weeks'))))shortSpan=Number(p.get('weeks'));
+ prepareMode();
  if(!['code','date','start','mode'].some(k=>p.has(k))){applyParams(defaults);run(true);return}
  const q={code:codeOf(p.get('code')||''),date:p.get('date')??defaults.date,start:p.get('start')||'',mode:p.has('start')?'custom':p.get('mode')||'prev'};
  if(!q.code||!validDate(q.date)||q.date>hk()||!['prev','week','month','custom'].includes(q.mode)||(q.mode==='custom'&&(!validDate(q.start)||q.start>=q.date))){
@@ -1088,10 +1353,809 @@ function init(){
  }
  applyParams(q);run()
 }
+const modes=['holdings','changes','price','short'];
+const modeNames={holdings:['CCASS 持股','CCASS holdings'],changes:['持股变动','Holding changes'],price:['价格与成交量','Price & volume'],short:['累计沽空','Short positions']};
+let view='changes',currentMarket=null,currentCompany=null,priceSpan='3M',shortSpan=13,selectedShort='',holdingSearch='',holdingSort='qty',holdingAsc=false;
+
+const tickName=(co)=>L(symbols[co.code]||co.name,enStocks[co.code]||co.full||co.name)||co.code+'.HK';
+function sourceURL(id,tab,date){
+ const path={holdings:'ccass/choldings',changes:'ccass/chldchg',price:'dbpub/hpu',short:'dbpub/short'}[tab];
+ const u=new URL(path,'https://webbsite.0xmd.com/');
+ if(tab==='changes')u.searchParams.set('sort','chngdn');
+ u.searchParams.set('i',id);
+ if(tab==='changes'||tab==='holdings')u.searchParams.set('d',date);
+ return u.href
+}
+function outlink(label,address){
+ const a=make('a','',label);a.href=address;a.target='_blank';a.rel='noopener noreferrer';return a
+}
+function webblink(a,co,tab,date){
+ a.hidden=!co?.id;
+ if(!a.hidden){a.href=sourceURL(co.id,tab,date);a.textContent='Webb-site · '+L(...modeNames[tab])}
+}
+function choice(text,fn,active){
+ const b=make('button','',text);b.type='button';b.onclick=fn;
+ if(active!=null)b.setAttribute('aria-pressed',String(active));
+ return b
+}
+function labelButton(){
+ if($('go').getAttribute('aria-busy')==='true'){txt('goText','查询中…');return}
+ txt('goText',view==='changes'?'查询变动':L('查询','View'))
+}
+function prepareMode(){
+ const two=view==='changes';
+ all('#views button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+ $('mode').closest('label').hidden=!two;
+ $('fields').classList.toggle('single',!two);
+ labelButton();
+ markInput()
+}
+function setView(next){
+
+ if(!modes.includes(next))return;
+ const prevView=view;view=next;
+ if(next==='changes'&&$('mode').value==='custom'&&$('start').value>=$('date').value)$('mode').value='prev';
+ try{params()}catch(e){view=prevView;toast(e.message);return}
+
+ if(view==='price'&&!validDate($('date').value))$('date').value=shift(hk(),-1);
+ prepareMode();
+ run()
+}
+function marketHint(){
+ const dirty=currentMarket&&(currentMarket.query.code!==codeOf($('code').value)||view!=='price'&&currentMarket.query.date!==$('date').value);
+ if(dirty)return L('条件已修改，点击查询更新结果','Inputs changed. Select View to refresh.');
+ return view==='price'?L('腾讯财经 · 不复权日线 · 日期为区间终点','Tencent Finance · Unadjusted prices through the selected date'):view==='short'?L('按报告日查询 · 周度可申报净空仓','Weekly net short positions by report date'):L('按香港日期查询 · 股数为日终持仓','End-of-day holdings · Hong Kong time')
+}
+function startMarket(query,co){
+ currentMarket={query,co};
+ $('market').hidden=false;$('result').hidden=true;$('status').hidden=true;
+ $('go').removeAttribute('aria-busy');labelButton();
+ txt('marketName',tickName(co));txt('marketCode',co.code+'.HK');
+ webblink($('marketLink'),co,view,query.date);
+ $('source').hidden=view!=='holdings';$('explain').hidden=true;
+ txt('hint',marketHint())
+}
+function renderMarket(){
+ closeHistory();chartObserver?.disconnect();
+ const m=currentMarket;
+ if(!m||view==='changes')return;
+ startMarket(m.query,m.co);
+ blank($('marketBody'));
+ if(view==='holdings')showHoldings(m);
+ else if(view==='price')showPrice(m);
+ else if(view==='short')showShorts(m)
+}
+function metric(label,value,sub,cl=''){
+ const box=make('div','metric');box.append(make('div','cap',label),make('strong',cl,value),make('small','',sub));return box
+}
+function panel(title){
+ const el=make('section','card panelPad'),head=make('div','subhead');
+ head.append(make('h3','',title));el.append(head);return [el,head]
+}
+function gridTable(cols,cl=''){
+ const wrap=make('div','scroller'),table=make('table',cl),thead=make('thead'),tr=make('tr'),tbody=make('tbody');
+ for(const heading of cols){
+  const th=make('th');
+  if(typeof heading==='string')th.textContent=heading;else th.append(heading);
+  tr.append(th)
+ }
+ thead.append(tr);table.append(thead,tbody);wrap.append(table);
+ return [wrap,tbody]
+}
+function fmtRatio(n,d){return d?pct(100*n/d):'—'}
+function showHoldings(m){
+ const {snapshot:s,co}=m,root=$('marketBody');
+ const allRows=[...s.rows.values()].map(x=>({...x,anon:x.key==='anon'}));
+ allRows.forEach(r=>localizedRow(r,false));
+ const listed=allRows.filter(r=>!r.anon).sort((a,b)=>b.value-a.value);
+ const top=listed.slice(0,10).reduce((n,r)=>n+r.value,0);
+ const south=listed.filter(x=>channels.includes(x.id));
+ const sb=south.reduce((n,r)=>n+r.value,0);
+ const date=make('div',s.date===s.requested?'note':'warn',L('实际持股日 '+s.date,'Record date '+s.date)+(s.date===s.requested?'':L(' · '+s.requested+' 暂无记录，采用此前最近记录。',' · No record for '+s.requested+'. Using the latest prior record.')));
+ const band=make('div','card stats altGrid');
+ band.append(metric(L('CCASS 总持股','In CCASS'),num(s.total),L('占股本 ','Of issue ')+fmtRatio(s.total,s.issued)),
+ metric(L('前十名合计','Top 10 holdings'),num(top),L('占系统持股 ','Of CCASS ')+fmtRatio(top,s.total)),
+ metric(L('港股通合计','Southbound'),south.length?num(sb):'—',south.length?L('占股本 ','Of issue ')+fmtRatio(sb,s.issued):L('未列示','Not listed')),
+ metric(L('具名参与者','Named participants'),num(listed.length),L('不含未具名汇总','Excludes unnamed group')));
+ root.append(date,band);
+ const box=make('section','card tablecard altTable'),head=make('div','topline between'),search=make('input','input search');
+ const count=make('h3');
+ search.placeholder=tr('搜索名称或参与者编号');search.setAttribute('aria-label',search.placeholder);search.value=holdingSearch;
+ const exportBtn=choice(tr('导出 CSV'),()=>downloadRows(co.code+'-'+s.date+'-holdings',
+  L(['排名','参与者编号','参与者','持股数','占股本(%)','占CCASS(%)','累计占CCASS(%)','上次变动日期'],['Rank','ID','Participant','Shares','Stake (%)','Of CCASS (%)','Cumulative CCASS (%)','Last change']),
+  shown.map(r=>[r.rank||'',r.id,r.full,r.value,s.issued?+(100*r.value/s.issued).toFixed(6):'',+(100*r.value/s.total).toFixed(6),r.rank?+(100*r.cum/s.total).toFixed(6):'',r.last||''])));
+ exportBtn.className='btn';
+ head.append(count,search,exportBtn);
+ const cols=[['name',tr('参与者')],['qty',L('持股数','Shares')],['issue',L('占股本','Stake')],['ratio',L('占 CCASS','Of CCASS')],['cum',L('累计占 CCASS','Cumulative')],['last',L('上次变动','Last change')]];
+ let cum=0,shown=[];
+ listed.forEach((x,i)=>{x.rank=i+1;cum+=x.value;x.cum=cum});
+ const buttons=cols.map(([key,label])=>choice(label,()=>{
+  holdingAsc=holdingSort===key?!holdingAsc:key==='name';holdingSort=key;fill()
+ }));
+ const [wrap,body]=gridTable(buttons);
+ function fill(){
+  const f=holdingSearch.trim().toUpperCase();
+  shown=allRows.filter(x=>[x.id,x.name,x.full,aliases[x.id],enAliases[x.id]].join(' ').toUpperCase().includes(f));
+  shown.sort((a,b)=>{
+   if(a.anon!==b.anon)return a.anon?1:-1;
+   const diff=holdingSort==='name'?a.name.localeCompare(b.name,document.documentElement.lang):holdingSort==='last'?(a.last||'').localeCompare(b.last||''):holdingSort==='cum'?(a.cum||0)-(b.cum||0):a.value-b.value;
+   return (holdingAsc?1:-1)*diff||a.rank-b.rank
+  });
+  buttons.forEach((b,i)=>{const th=b.parentElement;if(cols[i][0]===holdingSort)th.setAttribute('aria-sort',holdingAsc?'ascending':'descending');else th.removeAttribute('aria-sort')});
+  closeHistory();blank(body);count.textContent=L('持股排名','Holdings')+' · '+shown.length;
+  exportBtn.disabled=!shown.length;
+  for(const x of shown){
+   const row=make('tr'),who=make('td'),name=make('div','nameWrap'),info=make('span');
+   info.append(make('b','',x.name),make('small','',x.id||(x.anon?L('合计','Group'):L('无公开编号','No public ID'))));
+   name.append(make('span','idx',x.rank||'—'),info);who.append(name);who.title=x.full;
+   const ratio=make('td'),track=make('span','shareline'),bar=make('i');
+   bar.style.width=100*x.value/s.total+'%';track.append(bar);ratio.append(track,make('span','holdShare',fmtRatio(x.value,s.total)));
+   row.append(who,make('td','',num(x.value)),make('td','',fmtRatio(x.value,s.issued)),ratio,make('td','',x.rank?fmtRatio(x.cum,s.total):'—'),make('td','',x.last||'—'));historyLink(row,who,x,co,s.date);body.append(row)
+  }
+  if(!shown.length){const td=make('td','empty',tr('没有匹配的参与者。'));td.colSpan=cols.length;const row=make('tr');row.append(td);body.append(row)}
+  wrap.scrollTop=0
+ }
+ search.oninput=()=>{holdingSearch=search.value;fill()};
+ box.append(head,make('p','rowTip',L('点击参与者展开每日持股和变动，可自定义日期及下载。','Select a participant for daily holdings, custom dates and CSV export.')),wrap,make('div','tablebottom little',L('排名和累计比例始终按全部具名参与者持股降序计算，未具名投资者合计单列。','Ranks and cumulative shares use all named participants in descending order, even when filtered. Unnamed investors are grouped separately.')));
+ root.append(box);fill()
+}
+function downloadRows(file,header,rows){
+ download('\uFEFF'+[header,...rows].map(r=>r.map(csvText).join(',')).join('\r\n'),'text/csv;charset=utf-8','CCASS-'+file+'.csv')
+}
+const importedPrices=new Map();
+let chartObserver=null,chartDay='';
+function parsePriceRows(text,code){
+ const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/).filter(x=>x.trim());
+ ensure(lines.length>1&&lines.length<=10001,L('需要表头与 1 至 10,000 行日线。','Include a header and 1 to 10,000 rows.'));
+ const header=parseLine(lines.shift()).map(s=>s.replace(/[\s_]+/g,'').toLowerCase());
+ const cols=[/^(date|日期|交易日期|交易日)$/, /^(open|开盘价?|開盤價?)$/, /^(high|最高价?|最高價)$/, /^(low|最低价?|最低價)$/, /^(close|收盘价?|收盤價?)$/, /^(volume|vol|成交量|成交股数|成交股數)$/].map(re=>header.findIndex(s=>re.test(s)));
+ const ticker=header.findIndex(x=>/^(ticker|code|stockcode|股票代码|股份代號|证券代码)$/.test(x));
+ ensure(cols.every(x=>x>=0),L('需要日期、开盘、最高、最低、收盘、成交量六列。','Required fields: Date, Open, High, Low, Close, Volume.'));
+ const data=[];
+ for(const line of lines){
+  const fields=parseLine(line);if(ticker!==-1&&codeOf(fields[ticker])!==code)continue;
+  const values=cols.map(i=>fields[i]?.trim());
+  ensure(values.every(Boolean),L('存在缺失数值。','Missing a required value.'));
+  const date=values[0].replaceAll('/','-').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+  const [o,h,l,c,v]=values.slice(1).map(x=>Number(x.replaceAll(',','')));
+  data.push({date,o,h,l,c,v})
+ }
+ return checkedBars(data)
+}
+function checkedBars(items){
+ const dates=new Set();
+ for(const r of items){
+  ensure(validDate(r.date)&&r.date<=hk()&&!dates.has(r.date)&&[r.o,r.h,r.l,r.c,r.v].every(Number.isFinite)&&r.l>0&&r.v>=0&&r.l<=Math.min(r.o,r.c)&&r.h>=Math.max(r.o,r.c),L('日线日期或数值异常，已停止绘图。','Invalid price, volume or duplicate date. Chart not drawn.'));
+  dates.add(r.date)
+ }
+ return items.sort((a,b)=>a.date.localeCompare(b.date))
+}
+const priceFmt=v=>v==null?'—':v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});
+function chartBars(box,readout,bars,unit){
+ if(chartObserver)chartObserver.disconnect();
+ const svgNS='http://www.w3.org/2000/svg';
+ function draw(){
+  const width=box.clientWidth,height=box.clientHeight;if(width<100)return;
+  const left=5,right=width-(width<440?61:83),top=17,bottom=height-126,volTop=bottom+41,base=height-29;
+  const count=bars.length,max=Math.max(...bars.map(b=>b.h)),min=Math.min(...bars.map(b=>b.l)),pad=(max-min)*.075||max*.02;
+  const vmax=Math.max(1,...bars.map(b=>b.v)),span=(right-left)/count;
+  const up='#008875',down='#da604d';
+  const X=i=>left+(i+.5)*span,Y=v=>top+(max+pad-v)/(max-min+pad*2)*(bottom-top);
+  const s=document.createElementNS(svgNS,'svg');s.setAttribute('viewBox','0 0 '+width+' '+height);s.setAttribute('aria-hidden','true');
+  function shape(tag,attrs,text){
+   const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+   if(text!=null)el.textContent=text;s.append(el);return el
+  }
+  for(let i=0;i<5;i++){
+   const pos=top+(bottom-top)*i/4;
+   shape('line',{x1:left,y1:pos,x2:right,y2:pos,class:'grid'});
+   shape('text',{x:right+6,y:pos+4,class:'axis'},priceFmt(+(max+pad-i*(max-min+pad*2)/4).toFixed(max>10?2:3)))
+  }
+  shape('text',{x:left,y:bottom+26,class:'axis'},L('成交量','Volume')+' · '+unit);
+  shape('line',{x1:left,x2:right,y1:base,y2:base,class:'grid'});
+  shape('text',{x:right+5,y:volTop+8,class:'axis'},compactNum(vmax));
+  const barWidth=Math.min(15,Math.max(.65,span*.66));
+  bars.forEach((r,i)=>{
+   const x=X(i),y=Y(r.o),z=Y(r.c),ink=r.c>r.o?up:r.c<r.o?down:'#7487a0',vol=r.v/vmax*(base-volTop);
+   shape('line',{x1:x,x2:x,y1:Y(r.h),y2:Y(r.l),stroke:ink,'stroke-width':Math.min(1.3,barWidth)});
+   shape('rect',{x:x-barWidth/2,y:Math.min(y,z),width:barWidth,height:Math.max(1,Math.abs(z-y)),fill:ink});
+   shape('rect',{x:x-barWidth/2,y:base-vol,width:barWidth,height:vol,fill:ink,opacity:.66})
+  });
+  const labels=Math.min(width<480?3:6,bars.length);
+  for(let j=0;j<labels;j++){
+   const i=Math.round((count-1)*j/Math.max(1,labels-1));
+   shape('text',{x:X(i),y:height-7,class:'axis','text-anchor':j===0?'start':j===labels-1?'end':'middle'},bars[i].date.slice(count<170?5:0,count<170?10:7))
+  }
+  const cursor=shape('line',{y1:top,y2:base,stroke:'#6c87a9','stroke-dasharray':'3 3'});
+  const dot=shape('circle',{r:4.5,stroke:'white','stroke-width':1.6,fill:'#195ae0'});
+  const selected=bars.findIndex(x=>x.date===chartDay);
+  let index=selected<0?bars.length-1:selected;
+  function focus(n){
+   index=Math.min(count-1,Math.max(0,n));const v=bars[index];chartDay=v.date;
+   cursor.setAttribute('x1',X(index));cursor.setAttribute('x2',X(index));dot.setAttribute('cx',X(index));dot.setAttribute('cy',Y(v.c));
+   readout.replaceChildren(make('b','',v.date));
+   for(const [label,val] of [[L('开','O'),v.o],[L('高','H'),v.h],[L('低','L'),v.l],[L('收','C'),v.c],[L('量','Vol'),null]]){
+    const cell=make('span','',label+' ');cell.append(make('b',val===null?'':color(v.c-v.o),val===null?compactNum(v.v):priceFmt(val)));readout.append(cell)
+   }
+  }
+  const point=e=>focus(Math.floor((e.clientX-box.getBoundingClientRect().left-left)/span));
+  box.onpointermove=point;box.onpointerdown=point;
+  box.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();focus(index+(e.key==='ArrowRight'?1:-1))}};
+  box.replaceChildren(s);focus(index)
+ }
+ draw();if('ResizeObserver' in window){chartObserver=new ResizeObserver(draw);chartObserver.observe(box)}
+}
+function displayPrices(m,data,currency,unit,source){
+ const root=$('marketBody'),[box,heading]=panel(L('价格与成交量','Price & volume')),group=make('div','periods');
+ for(const [v,zh,en] of [['1M','1个月','1M'],['3M','3个月','3M'],['6M','6个月','6M'],['12M','1年','1Y'],['60M','5年','5Y']]){
+  group.append(choice(L(zh,en),()=>{if(priceSpan===v)return;priceSpan=v;chartDay='';run()},priceSpan===v))
+ }
+ heading.append(group);
+ const allData=data.filter(x=>x.date<=m.query.date);
+ const cut=priceStart(m.query.date,parseInt(priceSpan));
+ const bars=allData.filter(x=>x.date>cut);
+ root.append(box);
+ box.append(make('div','priceHint',source));
+ if(bars.length){
+  const b=bars[bars.length-1],a=bars[0],prev=allData[allData.length-2],delta=prev?b.c/prev.c-1:null;
+  const total=bars.reduce((s,x)=>s+x.v,0);
+  const info=make('div','card stats altGrid');
+  info.append(metric(L('收盘价','Close')+' · '+currency,priceFmt(b.c),b.date),
+   metric(L('单日涨跌幅','Daily return'),growth(delta==null?null:delta*100),prev?L('前收 ','Prev. ')+priceFmt(prev.c):'—',color(delta)),
+   metric(L('当日成交量','Volume'),compactNum(b.v),unit),
+   metric(L('区间日均成交量','Avg. volume'),compactNum(total/bars.length),bars.length+L(' 个交易日',' sessions')));
+  root.prepend(info);
+  if(m.query.date!==b.date)box.append(make('div','note',L('所选日期 '+m.query.date+' 暂无记录，最后一根日线为 '+b.date+'。','No bar for '+m.query.date+'. The latest shown is '+b.date+'.')));
+  const readout=make('div','priceRead'),chart=make('div','chartBox');
+  chart.tabIndex=0;chart.setAttribute('aria-label',L('日线与成交量。触摸图表或按左右键切换交易日。','Daily candles and volume. Touch or use the arrow keys to select a session.'));
+  box.append(readout,chart,make('div','priceHint',a.date+' — '+b.date+' · '+L('触摸或悬停查看每日行情','Touch or hover for daily values')));
+  chartBars(chart,readout,bars,unit);
+  const table=make('section','card tablecard altTable');
+  const names=L(['交易日','开盘','最高','最低','收盘','涨跌幅','成交量'],['Date','Open','High','Low','Close','Change','Volume']);
+  const [scroll,tbody]=gridTable(names.map((n,i)=>i===6?n+' ('+unit+')':n),'priceTable');
+  const head=make('div','topline between');head.append(make('h3','',L('日线明细','Daily history')),make('span','little',currency+' · '+bars.length+L(' 天',' days')));
+  for(let k=bars.length-1;k>=0;k--){
+   const v=bars[k],row=make('tr'),p=allData[allData.length-bars.length+k-1],change=p?100*(v.c/p.c-1):null;
+   row.append(make('td','',v.date),...[v.o,v.h,v.l,v.c].map(x=>make('td','',priceFmt(x))),make('td',color(change),growth(change)),make('td','',v.v.toLocaleString('en-US')));
+   tbody.append(row)
+  }
+  table.append(head,scroll);root.append(table)
+ }else{
+  box.append(make('p','warn',L('该区间未取得有效行情。可打开原始价量表或导入本地日线。','No valid data in range. Open the original table or import local bars.')))
+ }
+ const links=make('div','external');
+ links.append(outlink(L('腾讯财经个股页','Tencent Finance'),'https://gu.qq.com/hk'+m.co.code));
+ links.append(outlink(L('Webb-site 价量表','Webb-site price table'),sourceURL(m.co.id,'price')));
+ box.append(links);
+ const label=make('details');label.className='priceHint';label.open=!bars.length;
+ label.append(make('summary','',L('导入本地价量 CSV','Import a price and volume CSV')),make('p','',L('导入当前股票的日线。表头为 Date,Open,High,Low,Close,Volume，日期用 YYYY-MM-DD。股数和复权口径以文件为准。仅在本页使用。','Load daily bars for this stock. Use Date,Open,High,Low,Close,Volume and YYYY-MM-DD dates. Units and adjustments follow the file. Files stay on this page.')));
+ const local=make('div','fileRow'),f=make('input');f.type='file';f.accept='.csv,text/csv';
+ const err=make('p','down');local.append(f);
+ const c=m.co.code;
+ if(importedPrices.has(c)){const reset=choice(L('清除本地日线','Clear local bars'),()=>{importedPrices.delete(c);run()});reset.className='btn';local.append(reset)}
+ f.onchange=async()=>{
+  try{
+   const file=f.files[0];if(!file)return;ensure(file.size<=4e6,L('文件超过 4 MB。','File exceeds 4 MB.'));
+   const parsed=parsePriceRows(await file.text(),c);
+   ensure(parsed.length,L('未匹配当前股票。','No rows match this stock.'));
+   importedPrices.set(c,parsed);if(currentMarket===m)renderMarket()
+  }catch(e){err.textContent=e.message}
+ };
+ label.append(local,err);box.append(label)
+}
+
+function priceStart(end,months){
+ const d=day(end),dd=d.getUTCDate();d.setUTCDate(1);
+ d.setUTCMonth(d.getUTCMonth()-months);
+ const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
+ d.setUTCDate(Math.min(dd,last));return iso(d)
+}
+async function loadTencent(co,q,signal){
+ const key='hk'+co.code;
+ const start=shift(priceStart(q.date,parseInt(priceSpan)),-20);
+ const params=key+',day,'+start+','+q.date+',1500,';
+ const ctrl=new AbortController(),abort=()=>ctrl.abort(),timeout=setTimeout(abort,20000);
+ signal.addEventListener('abort',abort,{once:true});
+ try{
+  const resp=await fetch('https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param='+params,{signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!resp.ok)throw new Error('Price service unavailable');
+  const payload=await resp.json(),feed=payload?.data?.[key];
+  if(payload.code!==0||!Array.isArray(feed?.day))throw new Error('Missing unadjusted series');
+  const id=feed.qt?.[key]?.[2];
+  if(id!=null&&codeOf(id)!==q.code)throw new Error('Mismatched stock');
+  const items=[];
+  for(const v of feed.day){
+   const [date,o,c,h,l,volume]=v;
+   if(date>q.date||date<start||co.first&&date<co.first)continue;
+   if([o,c,h,l,volume].some(x=>x==null||x===''))throw new Error('Incomplete bar');
+   if(+volume===0&&Math.min(+l,+o,+h,+c)===0)continue;
+   items.push({date,o:Number(o),h:Number(h),l:Number(l),c:Number(c),v:Number(volume)})
+  }
+  return checkedBars(items)
+ }finally{signal.removeEventListener('abort',abort);clearTimeout(timeout)}
+}
+function showPrice(m){
+ const input=importedPrices.get(m.co.code);
+ const provider=input?L('本地 CSV · 以文件复权及成交量单位为准','Local CSV · Adjustments and units as supplied'):L('腾讯财经 · 不复权日线 · 行情可能延迟','Tencent Finance · Unadjusted daily bars · Quotes may be delayed');
+ displayPrices(m,input||m.prices||[],m.co.currency||'—',input?L('原表单位','File units'):L('股','shares'),provider)
+}
+
+// Per-tab caches contain only the selected security and a bounded set of its checked snapshots.
+let drawer=null,calendarCache=null;
+const dayCache=new Map();
+function rememberDay(co,s){
+ const key=co.id+'|'+s.date;
+ if(dayCache.has(key))dayCache.delete(key);
+ dayCache.set(key,s);
+ while(dayCache.size>72)dayCache.delete(dayCache.keys().next().value)
+}
+function closeHistory(){
+ if(!drawer)return;
+ drawer.ctrl?.abort();drawer.watch?.disconnect();drawer.line.remove();
+ drawer.row.classList.remove('expanded');drawer.cell.setAttribute('aria-expanded','false');
+ drawer=null
+}
+function historyLink(row,cell,person,co,date){
+ if(!co?.id)return;
+ row.dataset.person=person.key;
+ row.classList.add('expandable');cell.tabIndex=0;cell.setAttribute('role','button');cell.setAttribute('aria-expanded','false');
+ cell.setAttribute('aria-label',person.name+' · '+L('查看每日持股','Daily holdings'));
+ cell.title=[person.id,person.full,L('点开每日持股和变化','Open daily holdings and changes')].filter(Boolean).join(' · ');
+ row.onclick=()=>{
+  if(drawer?.row===row){closeHistory();return}
+  closeHistory();row.classList.add('expanded');cell.setAttribute('aria-expanded','true');
+  const holder=make('tr','histLine'),box=make('td'),pane=make('section','historyBlock');
+  box.colSpan=row.cells.length;box.append(pane);holder.append(box);row.after(holder);
+  const viewport=row.closest('.scroller');
+  const fit=()=>pane.style.width=viewport.clientWidth+'px';fit();viewport.scrollLeft=0;
+  const item={row,cell,line:holder,co,person,ctrl:null};
+  drawer=item;
+  if('ResizeObserver' in window){item.watch=new ResizeObserver(fit);item.watch.observe(viewport)}
+  const head=make('div','histTop'),exit=choice('×',closeHistory);
+  exit.className='close';exit.setAttribute('aria-label',tr('关闭'));
+  head.append(make('div','histTitle',person.name+' · '+(person.id||L('无公开编号','No public ID'))+' · '+co.code+'.HK'),exit);
+  const form=make('form','histActions');
+  function picker(title,initial){
+   const label=make('label','',title),el=make('input');el.type='date';el.value=initial;el.max=hk();el.required=true;
+   label.append(el);form.append(label);return el
+  }
+  const resume=row.resumeRange;delete row.resumeRange;
+  const from=picker(L('起始日期','From'),resume?.start||priceStart(date,1)),to=picker(L('截止日期','Through'),resume?.end||date);
+  item.currentView=()=>({key:person.key,start:from.value,end:to.value});
+  const query=make('button','btn primary',L('查询明细','Load history')),csv=make('button','btn',tr('导出 CSV')),cancel=make('button','btn histStop',L('停止加载','Stop loading'));
+  query.type='submit';csv.type=cancel.type='button';csv.disabled=true;cancel.hidden=true;
+  form.append(query,csv,cancel);
+  const presets=make('div','histPresets'),msg=make('div','histLoad'),scroll=make('div','histScroll'),note=make('div','histNote');
+  msg.setAttribute('role','status');
+  const cols=L(['持股日','持股数','变动股数','占股本'],['Date','Shares','Change','Stake']);
+  function grid(cells,header=false,ink=''){
+   const r=make('div','histGrid'+(header?' histHead':''));
+   cells.forEach((c,i)=>r.append(make('span',i===2?ink:'',c)));
+   return r
+  }
+  for(const [n,zh,en] of [[0,'近一周','1 week'],[1,'近一月','1 month'],[3,'近三月','3 months'],[6,'近半年','6 months']]){
+   presets.append(choice(L(zh,en),()=>{to.value=to.value||date;from.value=n?priceStart(to.value,n):shift(to.value,-7);load()}))
+  }
+  pane.append(head,form,presets,msg,scroll,note);
+  const baseline=L('按有记录的持股日列示。变动对比上一持股日，未取得前值时留空。股数未经拆合股调整。','Only reported dates are shown. Change is relative to the prior report. No baseline leaves a blank change. Shares are unadjusted.');
+  note.textContent=baseline;
+  const pin=()=>{viewport.scrollTop+=row.getBoundingClientRect().top-viewport.getBoundingClientRect().top-(viewport.querySelector('thead')?.offsetHeight||40)};
+  pin();
+  if(row.getBoundingClientRect().top>window.innerHeight*.45||row.getBoundingClientRect().top<0)row.scrollIntoView({block:'start'});
+  let completed=null;
+  const reset=()=>{completed=null;csv.disabled=true};
+  function cancelJob(){
+   if(item.ctrl){item.ctrl.abort();item.ctrl=null;cancel.hidden=true}
+  }
+  form.oninput=()=>{cancelJob();reset();blank(scroll);scroll.hidden=true;msg.textContent=L('日期已更改，点击查询明细。','Dates changed. Select Load history.')};
+  cancel.onclick=()=>{cancelJob();reset();msg.textContent=L('已停止加载，可重新查询。','Loading stopped. Run the query again.')};
+  form.onsubmit=e=>{e.preventDefault();load()};
+  csv.onclick=()=>{
+   if(!completed||csv.disabled)return;
+   const {start,end,rows}=completed;
+   downloadRows(co.code+'-'+(person.id||person.key)+'-'+start+'_'+end+'-daily',
+    L(['股票代码','参与者编号','参与者名称','持股日','持股数','上一持股日','上期持股数','变动股数','占股本(%)','来源'],['Stock code','Participant ID','Participant','Date','Shares','Previous date','Previous shares','Daily change','Stake (%)','Source']),
+    rows.map(x=>[co.code+'.HK',person.id,person.full,x.date,x.value,x.prevDate||'',x.prev??'',x.change??'',x.issued?+(100*x.value/x.issued).toFixed(8):'','Webb-Site by Linux Group']))
+  };
+  async function load(){
+   cancelJob();reset();blank(scroll);scroll.hidden=true;msg.className='histLoad';
+   const start=from.value,end=to.value;
+   if(!validDate(start)||!validDate(end)||start>end||end>hk()){
+    msg.textContent=L('请检查起止日期，截止日最晚为香港今天。','Check the dates. The end date cannot exceed today in Hong Kong.');return
+   }
+   const ctrl=new AbortController();item.ctrl=ctrl;
+   const alive=()=>drawer===item&&item.ctrl===ctrl&&!ctrl.signal.aborted;
+   cancel.hidden=false;msg.textContent=L('正在查找持股日…','Finding report dates…');
+   try{
+    const dates=await fetchDays(co,ctrl.signal);
+    if(!alive())return;
+    const timeline=dates.filter(d=>d.date<=end),first=timeline.findIndex(d=>d.date>=start);
+    ensure(first!==-1,L('此区间没有可用的持股记录。','No holding dates in this range.'));
+    const all=timeline.slice(Math.max(0,first-1));
+    const hasPrev=first>0,entries=hasPrev?all.slice(1):all;
+    const points=new Array(all.length),failure=new Set();
+    const endDate=entries[entries.length-1].date;
+    note.textContent=baseline+(endDate!==end?L(' 区间最后记录为 '+endDate+'。',' Latest record in range is '+endDate+'.'):'');
+    function display(final=false){
+     if(!alive())return;
+     const rows=seriesRows(all,points,hasPrev);
+     const got=rows.filter(r=>r.value!=null).length;
+     msg.textContent=final?L('共 '+rows.length+' 个持股日 · '+entries[0].date+' 至 '+endDate,rows.length+' reports · '+entries[0].date+' to '+endDate):L('正在核对每日明细 ','Loading daily records ')+got+' / '+entries.length;
+     const old=scroll.scrollTop;
+     const frag=document.createDocumentFragment();frag.append(grid(cols,true));
+     for(let i=rows.length-1;i>=0;i--){
+      const x=rows[i];if(x.value==null&&!failure.has(x.date))continue;
+      frag.append(grid([x.date,x.value==null?L('未取得','Missing'):num(x.value),x.change==null?'—':signed(x.change),x.value==null?'—':fmtRatio(x.value,x.issued)],false,color(x.change)))
+     }
+     scroll.replaceChildren(frag);scroll.hidden=!got;scroll.scrollTop=old;
+     if(final){
+      if(got<rows.length){
+       msg.className='histLoad down';
+       msg.textContent=L('缺少 '+(rows.length-got)+' 天记录，已暂停导出。点击查询明细重试。',(rows.length-got)+' reports missing. Retry before exporting.');
+      }else{
+       if(!hasPrev||rows[0].prev==null)msg.textContent+=L(' · 首日无前值',' · No opening baseline');
+       completed={start,end,rows};csv.disabled=false
+      }
+     }
+    }
+    for(const [idx,d] of all.entries()){
+     const known=dayCache.get(co.id+'|'+d.date);if(known&&known.total===d.total)points[idx]=personPoint(known,person)
+    }
+    display();
+    // Read up to three dates together, then use verified last-change dates for flat stretches.
+    while(alive()){
+     fillUnchanged(all,points,person,failure);
+     const todo=[];
+     for(let k=all.length-1;k>=0&&todo.length<3;k--)if(!points[k]&&!failure.has(all[k].date))todo.push(k);
+     if(!todo.length)break;
+     await Promise.all(todo.map(async k=>{
+      try{
+       const d=all[k],s=await holdings(co,d.date,ctrl.signal);
+       if(!alive())return;
+       ensure(s.date===d.date&&s.total===d.total,'Date or total mismatch');
+       points[k]=personPoint(s,person)
+      }catch(e){failure.add(all[k].date)}
+     }));
+     if(!alive())return;
+     display();
+     if(failure.size>=3)break
+    }
+    display(true)
+   }catch(e){
+    if(!alive())return;msg.textContent=e.message||L('未能取得历史记录，请重试。','History unavailable. Retry.');msg.className='histLoad down'
+   }finally{
+    if(item.ctrl===ctrl){item.ctrl=null;cancel.hidden=true}
+   }
+  }
+  load()
+ };
+ cell.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}}
+}
+function personPoint(s,person){
+ const r=s.rows.get(person.key);
+ return {value:r?.value??0,last:r?.last||null}
+}
+function fillUnchanged(all,points,person,failure){
+ if(person.anon)return;
+ for(let i=points.length-1;i>=0;i--){
+  const x=points[i];
+  if(!x?.last||!x.value||x.last>=all[i].date)continue;
+  for(let j=i-1;j>=0&&all[j].date>=x.last;j--){
+   if(points[j]||failure.has(all[j].date))break;
+   points[j]=x
+  }
+ }
+}
+function seriesRows(days,points,prior){
+ return days.map((d,i)=>{
+  const value=points[i]?.value??null,prev=points[i-1]?.value??null;
+  return {date:d.date,issued:d.issued,value,prev,prevDate:i?days[i-1].date:null,change:value==null||prev==null?null:value-prev}
+ }).slice(prior?1:0)
+}
+async function fetchDays(co,signal){
+ if(calendarCache?.code===co.code&&Date.now()-calendarCache.at<300000)return calendarCache.rows;
+ const snapshot=await request('/ccass/'+shortCode(co.code)+'/snapshot',null,signal);
+ const map=new Map();
+ for(const d of snapshot.data||[]){
+  if(!validDate(d.date)||d.date>hk()||co.first&&d.date<co.first||!integer(d.totalInCcass)||!d.totalInCcass)continue;
+  map.set(d.date,{date:d.date,total:d.totalInCcass,issued:integer(d.issuedSecurities)?d.issuedSecurities:null})
+ }
+ const rows=[...map.values()].sort((a,b)=>a.date.localeCompare(b.date));
+ ensure(rows.length,L('未获得该证券的日期记录。','No calendar available for this stock.'));
+ if(!signal.aborted)calendarCache={code:co.code,rows,at:Date.now()};
+ return rows
+}
+// The group intentionally shares one public list. Never put credentials or user data here.
+const watchURL='https://mantledb.sh/v2/ccass-watch-495d7f83af7c42db9e53/stocks';
+const watchKey='public-ccass-watch-1';
+let watchItems=[],watchKnown=false,watchBusy=false,watchState='loading',editing=false,removing=null,lastSync=0,watchSeq=0;
+function validStockLabel(v){
+ return typeof v==='string'&&v.length<=96&&/^[\p{L}\p{N}\p{M} &()（），、.·,'’/\-]+$/u.test(v)?v:''
+}
+function parseWatch(data){
+ ensure(data?.v===1&&!Array.isArray(data),'Invalid list');
+ const rows=[];
+ for(const [code,x] of Object.entries(data)){
+  if(!/^\d{5}$/.test(code)||Number(code)===0||!x||!Array.isArray(x)||!integer(x[0])||x[0]>Date.now()+86400000)continue;
+  rows.push({code,at:x[0],name:validStockLabel(x[1]),full:validStockLabel(x[2])})
+ }
+ return rows.sort((a,b)=>b.at-a.at||a.code.localeCompare(b.code)).slice(0,150)
+}
+function applyWatch(data,cached=false){
+ watchItems=parseWatch(data);watchKnown=true;
+ if(!cached){
+  lastSync=Date.now();watchState='ready';
+  try{localStorage.setItem(watchKey,JSON.stringify(Object.fromEntries([['v',1],...watchItems.map(x=>[x.code,[x.at,x.name,x.full]])])))}catch{}
+ }
+}
+function updateAdd(){
+ const code=codeOf($('code').value);
+ const found=watchItems.some(x=>x.code===code);
+ $('addStock').disabled=watchBusy||!code||found;
+ $('addStock').textContent=found?L('已关注 ','Following ')+code:L('＋ 关注','＋ Add')+(code?' '+code:'')
+}
+function renderWatch(){
+ const holder=$('stockLinks');blank(holder);
+ const typed=codeOf($('code').value);
+ for(const x of watchItems){
+  const el=make('div','symbolChip'+(typed===x.code?' active':''));
+  const name=tickName(x);
+  const open=choice('',()=>{
+   if(watchBusy)return;
+   $('code').value=x.code;
+   if(!validDate($('date').value)||$('date').value>hk())$('date').value=shift(hk(),-1);
+   if($('mode').value==='custom'&&(!$('start').value||$('start').value>=$('date').value))$('mode').value='prev';
+   prepareMode();run()
+  });
+  open.append(make('b','',x.code),make('span','',name));open.title=x.code+'.HK · '+name;el.append(open);
+  if(editing){
+   const drop=choice('×',()=>{removing=x;txt('removeLabel',L('所有人都会从列表中移除 ','This removes the following stock for everyone. ')+x.code+'.HK · '+name);$('watchAsk').showModal()});
+   drop.className='drop';drop.disabled=watchBusy;drop.setAttribute('aria-label',L('移除 ','Remove ')+name);el.append(drop)
+  }
+  holder.append(el)
+ }
+ txt('watchCount',watchKnown?String(watchItems.length):'');
+ txt('editList',editing?L('完成','Done'):L('管理','Manage'));
+ $('editList').setAttribute('aria-pressed',String(editing));$('editList').hidden=!watchItems.length;
+ $('watchRefresh').disabled=watchBusy||watchState==='loading';
+ const status={
+  loading:L('正在同步…','Syncing…'),
+  ready:watchItems.length?L('点公司名可打开当前视图。所有访客均可修改此列表。','Tap a company to open this view. Anyone can edit this list.'):L('输入股票代码后点「＋ 关注」。列表对所有访客可见、可编辑。','Enter a code and tap Add. Anyone can view and edit this list.'),
+  saving:L('正在保存到公开列表…','Saving to the public list…'),
+  error:watchKnown?L('云端暂不可用，当前为上次读取的列表。请刷新。','Cloud unavailable. Showing the last known list. Refresh to retry.'):L('未能加载云端列表，请刷新重试。','Could not load the shared list. Refresh to retry.'),
+  uncertain:L('未确认保存结果，请刷新后核对。','Save not confirmed. Refresh to check the list.')
+ };
+ txt('watchNote',status[watchState]);$('watchNote').classList.toggle('problem',['error','uncertain'].includes(watchState));updateAdd()
+}
+async function watchHttp(patch){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
+ try{
+  const options={credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:ctrl.signal};
+  if(patch)Object.assign(options,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(patch)});
+  const res=await fetch(watchURL,options);
+  if(!res.ok)fail('Watchlist unavailable');
+  const data=await res.json();
+  if(patch&&data.success!==true)fail('Watchlist update rejected');
+  return data
+ }finally{clearTimeout(timer)}
+}
+async function refreshList(){
+ if(watchBusy)return;
+ const seq=++watchSeq;watchState='loading';renderWatch();
+ try{const saved=await watchHttp();if(seq===watchSeq)applyWatch(saved)}
+ catch{if(seq===watchSeq)watchState='error'}
+ finally{if(seq===watchSeq)renderWatch()}
+}
+async function updateWatch(code,remove){
+ if(watchBusy||!code)return;
+ ++watchSeq;watchBusy=true;watchState='saving';renderWatch();
+ let attempted=false;
+ try{
+  const info=remove?null:(currentCompany?.code===code?currentCompany:await issuer({code,date:hk()},new AbortController().signal));
+  const latest=await watchHttp();applyWatch(latest);
+  if(watchItems.some(r=>r.code===code)===!remove){toast(L('列表已同步','List is up to date'));return}
+  ensure(remove||watchItems.length<150,[ '公开列表最多 150 家，请先移除一家公司。','The list is limited to 150 companies. Remove one before adding another.']);
+  const item=remove?null:[Date.now(),validStockLabel(info.name),validStockLabel(info.full)];
+  attempted=true;await watchHttp({[code]:item});
+  const result=await watchHttp();applyWatch(result);
+  if(watchItems.some(r=>r.code===code)!==!remove)fail('Not confirmed');
+  toast(code+'.HK '+(remove?L('已从公开列表移除','removed from the shared list'):L('已加入公开列表','added to the shared list')));
+ }catch(e){
+  watchState=attempted?'uncertain':e.phrase&&watchKnown?'ready':'error';
+  toast(e.phrase?tr(e.phrase):L('未能确认云端更新，请刷新重试。','Could not confirm the update. Refresh and retry.'))
+ }finally{
+  watchBusy=false;if(!watchItems.length)editing=false;renderWatch()
+ }
+}
+function startWatch(){
+ try{const cached=JSON.parse(localStorage.getItem(watchKey));if(cached)applyWatch(cached,true)}catch{}
+ $('watchRefresh').onclick=refreshList;
+ $('editList').onclick=()=>{editing=!editing;renderWatch()};
+ $('addStock').onclick=()=>updateWatch(codeOf($('code').value),false);
+ $('keepStock').onclick=()=>$('watchAsk').close();
+ $('watchRemove').onclick=()=>{$('watchAsk').close();if(removing)updateWatch(removing.code,true);removing=null};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSync>45000)refreshList()});
+ refreshList()
+}
+
+const sfcUrl='https://www.sfc.hk/en/Regulatory-functions/Market/Short-position-reporting/Aggregated-reportable-short-positions-of-specified-shares';
+let weeklyPromise=null,filesByDate=new Map();
+function sfcFile(d,rev){
+ return 'https://www.sfc.hk/-/media/EN/pdf/spr/'+d.replaceAll('-','/')+'/Short_Position_Reporting_Aggregated_Data_'+d.replaceAll('-','')+'.csv'+(/^[a-f0-9]+$/i.test(rev||'')?'?rev='+rev:'')
+}
+async function loadWeekly(){
+ if(!weeklyPromise){
+  weeklyPromise=(async()=>{
+   const response=await fetch('./weekly.json',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(25000)});
+   if(!response.ok)fail('Unavailable');
+   const data=await response.json();
+   ensure(data.version===1&&Array.isArray(data.weeks)&&data.weeks.every((w,i)=>validDate(w[0])&&w[1]&&(!i||data.weeks[i-1][0]>w[0])),'Invalid weekly data');
+   return data
+  })().catch(e=>{weeklyPromise=null;throw e})
+ }
+ return weeklyPromise
+}
+async function loadCapital(code,signal){
+ try{
+  const snapshot=await request('/ccass/'+shortCode(code)+'/snapshot',null,signal);
+  const values=new Map();
+  for(const v of snapshot.data||[]){
+   if(validDate(v.date)&&integer(v.issuedSecurities)&&v.issuedSecurities>0)values.set(v.date,v.issuedSecurities)
+  }
+  return values
+ }catch{return new Map()}
+}
+function compactNum(n){
+ const [factor,unit]=lang==='en'?(n>=1e9?[1e9,'B']:n>=1e6?[1e6,'M']:n>=1000?[1000,'K']:[1,'']):(n>=1e8?[1e8,'亿']:n>=1e4?[1e4,'万']:[1,'']);
+ return Number((n/factor).toFixed(4)).toLocaleString('en-US',{maximumFractionDigits:4})+unit
+}
+const growth=v=>v==null?'—':(v>0?'+':'')+v.toFixed(2)+'%';
+function sizeLabel(row){
+ if(row.exact!=null)return num(row.exact);
+ if(!row.band)return '—';
+ const [low,step]=row.band;
+ if(step===0)return '0';
+ return low===1?'<1,000':compactNum(low)+' – <'+compactNum(low+step)
+}
+function positionLabel(row){
+ if(!row.issued||(!row.band&&row.exact==null))return '—';
+ if(row.exact!=null)return pct(100*row.exact/row.issued);
+ const [low,step]=row.band;
+ if(!step)return '0%';
+ const a=Math.floor(100000*low/row.issued)/1000,b=Math.ceil(100000*(low===1?step:low+step)/row.issued)/1000;
+ return (a?a.toFixed(3)+' – ':'')+'<'+b.toFixed(3)+'%'
+}
+function weeklyRows(m){
+ const rows=new Map();
+ const {code}=m.co;
+ for(const [date,byCode] of m.weekly?.weeks||[]){
+  if(date>m.query.date)continue;
+  const band=byCode[code]||null;
+  rows.set(date,{date,band,pct:band?.[2]??null,rank:band?.[3]??null,issued:m.capital?.get(date),rev:m.weekly.versions?.[date]})
+ }
+ for(const [date,info] of filesByDate){
+  if(date>m.query.date)continue;
+  const row=rows.get(date)||{date,issued:m.capital?.get(date)},x=info.get(code);
+  if(x)Object.assign(row,{exact:x.qty,amount:x.amount,imported:true});
+  if(!rows.has(date))rows.set(date,row)
+ }
+ const series=[...rows.values()].sort((a,b)=>b.date.localeCompare(a.date));
+ series.forEach((x,i)=>{
+  const prior=series[i+1];
+  if(x.exact!=null&&prior?.exact>0&&day(x.date)-day(prior.date)<=10*86400000)x.pct=100*(x.exact/prior.exact-1)
+ });
+ return series
+}
+function parseWeek(text){
+ const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+ const header=parseLine(lines.shift()||'');
+ ensure(/stock code/i.test(header[1])&&/short positions.*shares/i.test(header[3]),L('请选择证监会英文版淡仓 CSV。','Choose an English SFC short position CSV.'));
+ const quotes=new Map();let date;
+ for(const line of lines){
+  if(!line.trim())continue;
+  const cols=parseLine(line),match=cols[0].match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(!match||cols.length<5)fail(L('CSV 行格式不正确。','Invalid CSV row.'));
+  const when=match[3]+'-'+match[2].padStart(2,'0')+'-'+match[1].padStart(2,'0');
+  const code=codeOf(cols[1]),qty=Number(cols[3].replaceAll(',','')),amount=Number(cols[4].replaceAll(',',''));
+  ensure(validDate(when)&&when<=hk()&&(!date||when===date)&&code&&!quotes.has(code)&&cols[3]!==''&&integer(qty),L('日期、股票代码或股数存在异常。','Invalid date, duplicate code or invalid share count.'));
+  quotes.set(code,{qty,amount:cols[4]&&Number.isFinite(amount)&&amount>=0?amount:null});date=when
+ }
+ ensure(date&&quotes.size,L('没有可读取的记录。','No records found.'));
+ return [date,quotes]
+}
+function showShorts(m){
+ const root=$('marketBody'),rows=weeklyRows(m),shown=rows.slice(0,shortSpan);
+ const code=m.co.code,has=r=>!!r&&(r.exact!=null||!!r.band);
+ const latest=shown[0],current=shown.find(x=>x.date===selectedShort)||latest;
+ const [card,head]=panel(L('可申报净空仓','Reportable net short positions')),range=make('div','periods');
+ for(const n of [13,26,52])range.append(choice(n+L(' 周','W'),()=>{shortSpan=n;selectedShort='';renderMarket()},shortSpan===n));
+ head.append(range);card.append(make('p','',L('按香港证监会周报的持仓日列示。周变化根据两期持仓计算，不能将每日沽空成交量累加为持仓。','Weekly positions by SFC report date. Weekly changes compare positions, not accumulated daily short sales.')));
+ const sources=make('div','external');sources.append(outlink(L('证监会周报','SFC reports'),sfcUrl),outlink(L('Webb-site 个股历史','Webb-site history'),sourceURL(m.co.id,'short')));
+ if(latest)sources.append(outlink(latest.date+' CSV',sfcFile(latest.date,latest.rev)));
+ card.append(sources);
+ if(!m.weekly)card.append(make('div','warn',L('暂未加载周度分析。可打开原始周报或在本地读取 CSV。','Weekly analysis is unavailable. Open a source report or load CSV files locally.')));
+ if(!latest)card.append(make('p','altHelp',L('所选日期之前没有收录的周报。请另选日期或导入对应周报。','No reports in this window on or before the chosen date. Select another date or load a report.')));
+ else{
+  const notice=make('div',!has(latest)||day(m.query.date)-day(latest.date)>16*86400000?'warn':'note');
+  notice.id='weeklyNotice';
+  notice.textContent=L('截至 '+m.query.date+'，最近收录的报告日为 '+latest.date+'。','As of '+m.query.date+', the latest report in this dataset is dated '+latest.date+'. ');
+  if(!has(latest))notice.textContent+=L('该期未列示 '+code+'.HK，无法据此判断空仓为零。',code+'.HK was not listed. This does not imply a zero position.');
+  if(day(m.query.date)-day(latest.date)>16*86400000)notice.textContent+=L('数据可能滞后，请核对证监会最新周报。',' The series may be stale. Check the latest SFC release.');
+  card.append(notice)
+ }
+ const local=make('details');local.id='shortLocal';
+ const file=make('input');file.id='weeklyFiles';file.type='file';file.multiple=true;file.accept='.csv,text/csv,text/plain';
+ const instructions=make('p','',L('选择从证监会下载的英文 CSV，可多选。明细只在此页面读取，刷新后清除，不写入关注列表。','Select one or more English CSV reports from the SFC. Files stay on this page until reload and never enter the watchlist.'));
+ local.append(make('summary','',L('读取原始 CSV，查看精确股数和港元市值','Load official CSVs for exact shares and HKD value')),instructions,file);
+ const localMsg=make('p');local.append(localMsg);
+ if(filesByDate.size){
+  const drop=choice(L('清除本地周报','Clear imported reports'),()=>{filesByDate.clear();renderMarket()});drop.className='link';local.append(drop)
+ }
+ file.onchange=async()=>{
+  try{
+   const fs=[...file.files];
+   if(!fs.length)return;
+   ensure(fs.length<=65&&fs.every(f=>f.size<=1000000),L('每次最多 65 个文件，每个不超过 1 MB。','Up to 65 files, 1 MB each.'));
+   const parsed=await Promise.all(fs.map(async f=>parseWeek(await f.text())));
+   for(const [d,q] of parsed)filesByDate.set(d,q);
+   if(currentMarket===m){
+    selectedShort='';renderMarket();
+    const hits=parsed.filter(([d,q])=>d<=m.query.date&&q.has(code)).length;
+    toast(L('已读取 '+parsed.length+' 期，本次查询匹配 '+hits+' 期。',parsed.length+' reports read, '+hits+' matching this code and date range.'))
+   }
+  }catch(e){localMsg.textContent=e.message;localMsg.className='down'}
+ };
+ card.append(local);
+ if(current&&shown.some(has)){
+  const data=shown.filter(has);
+  const text=make('div','',null);text.id='barInfo';text.setAttribute('aria-live','polite');
+  const plot=make('div','growthPlot');
+  const midpoint=x=>x.exact??(x.band?(x.band[0]===1?x.band[1]/2:x.band[0]+x.band[1]/2):0);
+  const max=Math.max(...data.map(midpoint),1);
+  const buttons=[];
+  const stats=make('div','card stats altGrid');
+  const select=(x)=>{
+   selectedShort=x.date;
+   const size=sizeLabel(x);
+   text.textContent=x.date+'  ·  '+(has(x)?size+L(' 股',' shares')+'  ·  '+L('周变化 ','WoW ')+growth(x.pct):L('未列示','Not listed'));
+   stats.replaceChildren(metric(L('报告日','Report date'),x.date,x.exact!=null?L('本地原表','Local file'):L('证监会周报分析','SFC weekly analysis')),
+    metric(x.exact!=null?L('净空仓股数','Net short shares'):L('空仓股数区间','Short shares · range'),size,L('占股本 ','Stake ')+positionLabel(x)),
+    metric(L('空仓股数周变化','Weekly change'),growth(x.pct),L('与前一报告期对比','vs. prior report'),color(x.pct)),
+    x.amount!=null?metric(L('空仓市值','Position value'),compactNum(x.amount),'HKD'):metric(L('空仓市值排名','Short value rank'),x.rank?'#'+x.rank:'—',L('按当期披露市值降序','By value, highest first')));
+   buttons.forEach(pair=>pair[0].setAttribute('aria-pressed',String(pair[1]===x.date)))
+  };
+  for(const x of [...shown].reverse()){
+   const button=choice('',()=>select(x)),bar=make('span');
+   button.title=x.date+' · '+(has(x)?sizeLabel(x):L('未列示','Not listed'));button.setAttribute('aria-label',button.title);
+   if(!has(x))button.className='missing';
+   bar.style.height=(has(x)?Math.max(x.exact===0||x.band?.[1]===0 ? 0.7 : 1,midpoint(x)/max*100):0)+'%';
+   button.append(bar);plot.append(button);buttons.push([button,x.date])
+  }
+  const endLabels=make('div','between plotCaption');endLabels.append(make('span','',shown[shown.length-1].date),make('span','',shown[0].date));
+  select(current);root.append(stats);card.append(plot,endLabels,text,make('p','altHelp',L('点柱查看当周。柱高取股数区间中点，虚线代表未列示。占比使用同日股本，未取得则留空。','Tap a bar for that week. Heights use range midpoints. Dashes mark missing records. Stakes use same-day shares outstanding when available.')))
+ }
+ root.append(card);
+ if(rows.length){
+  const box=make('section','card tablecard altTable');
+  const title=make('div','topline between');title.append(make('h3','',L('历史报告','Report history')),make('span','little',L('共 '+shown.length+' 期',shown.length+' reports')));
+  const [wrap,body]=gridTable([L('报告日','Report date'),L('股数区间 / 精确值','Shares · range or exact'),L('周变化','WoW'),L('占股本','Stake'),L('市值排名','Value rank'),L('本地市值 (HK$)','Imported HK$'),L('原始周报','Report')],'weeklyTable');
+  for(const x of shown){
+   const row=make('tr'),fileCell=make('td');
+   fileCell.append(outlink('CSV',sfcFile(x.date,x.rev)));
+   row.append(make('td','',x.date),make('td','',has(x)?sizeLabel(x):L('未列示','Not listed')),make('td',color(x.pct),growth(x.pct)),make('td','',positionLabel(x)),make('td','',x.rank?'#'+x.rank:'—'),make('td','',x.amount!=null?x.amount.toLocaleString('en-US'):'—'),fileCell);
+   body.append(row)
+  }
+  box.append(title,wrap,make('div','tablebottom little',L('股数区间下限含、上限不含。周变化按未取整股数计算。历史报告日与实际发布日期有时间差。','Ranges include the lower bound only. Weekly changes use unrounded counts. The publication date is later than the reporting date.')));root.append(box)
+ }
+ root.append(make('p','little','Source: Copyright © Securities and Futures Commission · '+L('独立统计分析，周报通常滞后公布。','Independent analysis of weekly reports, published with a lag.')))
+}
+
+all('#views button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 bindLabels();
 $('language').onclick=switchLanguage;
 translateUI();
 init();
+startWatch();
 </script>
 </body>
 </html>
