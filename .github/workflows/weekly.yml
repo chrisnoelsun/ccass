@@ -1,0 +1,34 @@
+name: Refresh weekly short position indicators
+on:
+  workflow_dispatch:
+  schedule:
+    # Check after the normal HK Friday publication and again after the weekend.
+    - cron: "43 13 * * 5,1"
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: weekly-indicators
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' && github.repository == 'chrisnoelsun/ccass'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the SFC publication calendar and calculate the latest indicators
+        run: python3 -B weekly.py
+      - name: Publish changed indicators to the CCASS site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if ! git diff --quiet -- weekly.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- weekly.json
+            git commit -m "Refresh weekly SFC position indicators" -- weekly.json
+            git push origin HEAD:main
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
