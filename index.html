@@ -999,6 +999,11 @@ $('nativeShare').onclick=async()=>{
  try{await navigator.share({title:document.title,url:$('linkOut').value})}
  catch(e){if(e.name!=='AbortError')txt('shareNote','当前浏览器未开启系统分享，请复制链接。')}
 };
+function csvText(value){
+ let cell=String(value??'');
+ if(typeof value==='string'&&/^[\s\u0000-\u001f]*[=+@-]/.test(cell))cell="'"+cell;
+ return '"'+cell.replaceAll('"','""')+'"'
+}
 function exportCSV(){
  if(!report||!displayed.length)return;
  const {a,b,co,manual}=report;
